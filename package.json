@@ -1,0 +1,26 @@
+{
+  "name": "safetycodeprep-trade-formulas",
+  "version": "1.0.0",
+  "description": "Zero-dependency deterministic engineering formulas and verified 2026 official .gov/RETA exam index for NYC FDNY COF, NJ/MN/MA Boiler Operator, and RETA CARO/CIRO R-717 Ammonia Refrigeration licensing exams.",
+  "type": "module",
+  "main": "./js/trade_formulas.mjs",
+  "exports": {
+    ".": "./js/trade_formulas.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/test_trade_formulas.mjs"
+  },
+  "keywords": [
+    "reta-caro",
+    "reta-ciro",
+    "r717",
+    "ammonia-refrigeration",
+    "asme-boiler",
+    "nj-black-seal",
+    "fdny-cof",
+    "stationary-engineer",
+    "trade-exams"
+  ],
+  "author": "bianhai-111 / SafetyCodePrep (https://safetycodeprep.com)",
+  "license": "MIT"
+}

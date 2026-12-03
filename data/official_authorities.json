@@ -1,0 +1,161 @@
+{
+  "schema_version": "2026.1",
+  "last_verified": "2026-12-03",
+  "disclaimer": "Independent educational reference curated by SafetyCodePrep (https://safetycodeprep.com). NOT affiliated with, endorsed by, or sponsored by NYC FDNY, NJ DOL, MN DLI, MA DFS, ASME, or RETA. Always confirm current rules and fees directly with the issuing government agency or certification board before applying.",
+  "authorities": {
+    "fdny_cof": {
+      "authority_name": "New York City Fire Department (FDNY) — Certificate of Fitness Unit",
+      "jurisdiction": "New York City, NY",
+      "official_portal_url": "https://www.nyc.gov/site/fdny/business/all-certifications/certificates-of-fitness.page",
+      "testing_location": "FDNY Headquarters, 9 MetroTech Center, Brooklyn, NY 11201",
+      "exam_delivery": "Closed-book touchscreen CBT (in-person, no external calculator)",
+      "fees_usd": {
+        "initial_exam": 25,
+        "renewal_3yr": 15
+      },
+      "passing_score_pct": 70,
+      "credentials": {
+        "F-01": {
+          "title": "Citywide Fire Guard for Impairment",
+          "questions": 20,
+          "time_limit_minutes": 30,
+          "passing_score_pct": 70,
+          "official_study_pdf_url": "https://www.nyc.gov/assets/fdny/downloads/pdf/business/cof-f01-noe-study-materials.pdf",
+          "key_rules": [
+            "1 fire guard per 50,000 sq ft (or fraction thereof) of affected area",
+            "White FDC disc = complete system outage; Blue FDC disc = partial outage; Red tag = main control valve",
+            "NYC Fire Code Section 901.7"
+          ],
+          "free_prep_url": "https://safetycodeprep.com/exams/fdny-f01/"
+        },
+        "S-95": {
+          "title": "Supervision of Fire Alarm Systems and Other Related Systems",
+          "questions": 35,
+          "time_limit_minutes": 53,
+          "passing_score_pct": 70,
+          "employer_letter_required": true,
+          "official_study_pdf_url": "https://www.nyc.gov/assets/fdny/downloads/pdf/business/cof-s95-noe-study-materials.pdf",
+          "key_rules": [
+            "Requires signed employer recommendation letter on company letterhead",
+            "FACP three primary signals: Alarm (Red), Supervisory (Yellow/Amber), Trouble (Yellow/Amber)",
+            "3-year fire alarm logbook retention on premises"
+          ],
+          "free_prep_url": "https://safetycodeprep.com/exams/fdny-s95/"
+        },
+        "F-60": {
+          "title": "Fire Guard for Torch Operations",
+          "questions": 25,
+          "time_limit_minutes": 38,
+          "passing_score_pct": 70,
+          "official_study_pdf_url": "https://www.nyc.gov/assets/fdny/downloads/pdf/business/cof-f60-noe-study-materials.pdf",
+          "key_rules": [
+            "35-ft minimum combustible clearance (NYC Fire Code Ch. 35)",
+            "Minimum 2-A:20-B:C portable extinguisher within 30-ft travel distance",
+            "Minimum 30-minute fire watch after torch operations finish"
+          ],
+          "free_prep_url": "https://safetycodeprep.com/exams/fdny-f60-g60/"
+        },
+        "G-60": {
+          "title": "Torch Use of Flammable Gases",
+          "questions": 35,
+          "time_limit_minutes": 53,
+          "passing_score_pct": 70,
+          "official_study_pdf_url": "https://www.nyc.gov/assets/fdny/downloads/pdf/business/cof-g60-noe-study-materials.pdf",
+          "key_rules": [
+            "Acetylene operating pressure must NEVER exceed 15 psig (explosion decomposition hazard)",
+            "20-ft minimum separation between oxygen and fuel gas cylinders (or 5-ft high 1/2-hr fire-rated barrier)",
+            "35-ft combustible clearance rule for hot work"
+          ],
+          "free_prep_url": "https://safetycodeprep.com/exams/fdny-f60-g60/"
+        }
+      }
+    },
+    "nj_black_seal": {
+      "authority_name": "New Jersey Department of Labor & Workforce Development (NJDOL) — Bureau of Boiler & Pressure Vessel Compliance",
+      "jurisdiction": "New Jersey",
+      "governing_code": "N.J.A.C. 12:90 (Boilers, Pressure Vessels, and Refrigeration)",
+      "official_portal_url": "https://www.nj.gov/labor/safetyandhealth/programs-services/boiler-pressure-vessel-compliance/",
+      "exam_delivery": "State-administered in-person paper multiple-choice exam (NOT PSI CBT)",
+      "low_pressure_licensing_trigger": ">100 Boiler Horsepower (>499 sq ft heating surface) per N.J.A.C. 12:90",
+      "questions": 50,
+      "time_limit_minutes": 120,
+      "passing_score_pct": 65,
+      "passing_score_note": "65% statutory minimum (33/50 correct) per N.J.A.C. 12:90-8.15(d)",
+      "fees_usd": {
+        "initial_application_and_exam": 200
+      },
+      "free_prep_url": "https://safetycodeprep.com/exams/nj-black-seal/"
+    },
+    "mn_boiler_special": {
+      "authority_name": "Minnesota Department of Labor and Industry (MN DLI) — Boiler Engineer Licensing",
+      "jurisdiction": "Minnesota",
+      "governing_code": "Minnesota Statutes Chapter 326B & MN Rules Chapter 5225",
+      "official_portal_url": "https://www.dli.mn.gov/workers/boiler-engineer/licensing-boiler-engineer",
+      "credential_name": "Special Class Boiler Engineer",
+      "exam_delivery": "Scheduled state licensing examination (50 questions)",
+      "questions": 50,
+      "time_limit_minutes": 150,
+      "passing_score_pct": 70,
+      "fees_usd": {
+        "application_and_exam": 50,
+        "license_issuance_2yr": 20,
+        "total_initial": 70
+      },
+      "experience_required": "None for Special Class (charge of boilers up to 50 HP; shift engineer up to 100 HP)",
+      "free_prep_url": "https://safetycodeprep.com/exams/mn-boiler-license/"
+    },
+    "ma_2nd_class_fireman": {
+      "authority_name": "Massachusetts Department of Fire Services (MA DFS) — Boiler & Pressure Vessel Program",
+      "jurisdiction": "Massachusetts",
+      "governing_code": "M.G.L. c. 146 & 522 CMR",
+      "official_portal_url": "https://www.mass.gov/info-details/boiler-pressure-vessel-program-licensing-exams",
+      "credential_name": "Second Class Fireman",
+      "application_form": "Form BPV-010",
+      "exam_delivery": "Written examination (50 questions, up to 4 hours) PLUS in-person Oral Board exam before state inspector",
+      "questions": 50,
+      "written_time_limit_hours_max": 4,
+      "oral_board_required": true,
+      "passing_score_pct": 70,
+      "fees_usd": {
+        "application_and_exam": 100
+      },
+      "free_prep_url": "https://safetycodeprep.com/exams/ma-fireman-boiler/"
+    },
+    "reta_ammonia": {
+      "authority_name": "Refrigerating Engineers & Technicians Association (RETA)",
+      "jurisdiction": "United States / International (Industrial Refrigeration)",
+      "exam_delivery": "Closed-book CBT via Kryterion Webassessor (Test Center or Online Proctored); on-screen formula sheet and R-717 saturated ammonia tables provided",
+      "fees_usd": {
+        "initial_exam_member": 570,
+        "initial_exam_non_member": 865,
+        "retest_1yr_member": 380,
+        "retest_1yr_non_member": 580,
+        "note": "Identical official RETA fee schedule applies to BOTH CARO and CIRO certifications (member vs. non-member pricing)."
+      },
+      "credentials": {
+        "CARO": {
+          "title": "Certified Assistant Refrigeration Operator",
+          "official_url": "https://www.reta.com/page/CARO",
+          "total_questions": 110,
+          "scored_questions": 100,
+          "pilot_questions": 10,
+          "time_limit_minutes": 180,
+          "passing_score_pct": 70,
+          "experience_required": "None (entry-level industrial ammonia operator credential)",
+          "free_prep_url": "https://safetycodeprep.com/exams/reta-caro/"
+        },
+        "CIRO": {
+          "title": "Certified Industrial Refrigeration Operator",
+          "official_url": "https://www.reta.com/page/CIRO",
+          "total_questions": 135,
+          "scored_questions": 125,
+          "pilot_questions": 10,
+          "time_limit_minutes": 180,
+          "passing_score_pct": 70,
+          "experience_required": "Minimum 2 years verified industrial refrigeration plant operation or service",
+          "free_prep_url": "https://safetycodeprep.com/exams/reta-ciro/"
+        }
+      }
+    }
+  }
+}
