@@ -4,10 +4,18 @@
 
 **Deterministic, zero-hallucination Python & Node ESM engineering formulas (zero external dependencies) plus a verified 2026 `.gov` / RETA authority dataset for U.S. fire safety, stationary boiler, and industrial ammonia refrigeration licensing exams.**
 
-- **Interactive Browser Calculators (Free, No Login):**
-  - [ASME Bottom Blowdown Simulator & R-717 Ammonia P-T Calculator](https://safetycodeprep.com/tools/boiler-blowdown-ammonia-pt/)
-  - [NYC FDNY COF Red-Line Numerics & Quick Reference Checker](https://safetycodeprep.com/tools/fdny-cof-quick-checker/)
-- **Free 0-Login Diagnostic Exams & Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
+- **Interactive Browser Calculators (Free, Zero Login):**
+  - [R-717 Ammonia P-T, Superheat & Wet-Compression Calculator](https://safetycodeprep.com/tools/ammonia-r717-pt-superheat-calculator/)
+  - [R-717 Absolute Compression Ratio Calculator (PSIG → PSIA Trap Checker)](https://safetycodeprep.com/tools/ammonia-compression-ratio-calculator/)
+  - [ASME Bottom Blowdown Valve Sequence Simulator](https://safetycodeprep.com/tools/asme-boiler-blowdown-simulator/)
+  - [Boiler Hydrostatic Head (0.433 psi/ft) & BHP Calculator](https://safetycodeprep.com/tools/boiler-hydrostatic-head-bhp-calculator/)
+  - [NYC FDNY F-01 50,000 Sq Ft Fire Guard Staffing Calculator](https://safetycodeprep.com/tools/fdny-50000-sqft-fire-guard-calculator/)
+  - [NYC FDNY S-95 FACP Signal Decoder (Alarm / Supervisory / Trouble)](https://safetycodeprep.com/tools/fdny-facp-signal-decoder/)
+- **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
+  - [FDNY F-01 Fire Guard 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=L6fCTCPm3z4)
+  - [NJ Black Seal Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=OYRV1w20Bdc)
+  - [RETA CARO Ammonia Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5A4YkMEvDi4)
+- **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
 
