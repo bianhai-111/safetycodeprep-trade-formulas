@@ -11,6 +11,7 @@
   - [Boiler Hydrostatic Head (0.433 psi/ft) & BHP Calculator](https://safetycodeprep.com/tools/boiler-hydrostatic-head-bhp-calculator/)
   - [NYC FDNY F-01 50,000 Sq Ft Fire Guard Staffing Calculator](https://safetycodeprep.com/tools/fdny-50000-sqft-fire-guard-calculator/)
   - [NYC FDNY S-95 FACP Signal Decoder (Alarm / Supervisory / Trouble)](https://safetycodeprep.com/tools/fdny-facp-signal-decoder/)
+  - [NYC FDNY F-60 / G-60 Hot Work 35-ft Clearance & 15 PSIG Acetylene Checker](https://safetycodeprep.com/tools/fdny-hot-work-clearance-checker/)
 - **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
   - [FDNY F-01 Fire Guard 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=L6fCTCPm3z4)
   - [NJ Black Seal Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=OYRV1w20Bdc)
@@ -131,6 +132,8 @@ node --test
 - **FDNY White vs. Blue FDC Disc & 50,000 Sq Ft Guide:** [https://safetycodeprep.com/guides/fdny-impairment-discs-white-blue-red/](https://safetycodeprep.com/guides/fdny-impairment-discs-white-blue-red/)
 - **ASME Bottom Blowdown Sequence & `0.433 psi/ft` Guide:** [https://safetycodeprep.com/guides/asme-bottom-blowdown-valve-sequence/](https://safetycodeprep.com/guides/asme-bottom-blowdown-valve-sequence/)
 - **RETA CARO vs. CIRO 2026 Fees & R-717 Math Guide:** [https://safetycodeprep.com/guides/reta-caro-vs-ciro-ammonia-guide/](https://safetycodeprep.com/guides/reta-caro-vs-ciro-ammonia-guide/)
+- **FDNY F-60 / G-60 Hot Work 35-Foot Rule & 15 PSIG Acetylene Guide:** [https://safetycodeprep.com/guides/fdny-f60-g60-fire-guard-torch-study-guide-and-35-foot-rule/](https://safetycodeprep.com/guides/fdny-f60-g60-fire-guard-torch-study-guide-and-35-foot-rule/)
+- **Engineering Architecture Write-up (DEV Community):** [Open-Sourcing Trade Exam Math in Python & Node: R-717 Ammonia P-T, PSIA Ratios & ASME Blowdown State Machines](https://dev.to/bianhai/open-sourcing-trade-exam-math-in-python-node-r-717-ammonia-p-t-psia-ratios-asme-blowdown-38ic)
 
 ---
 
