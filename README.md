@@ -164,6 +164,7 @@ node --test
 - **RETA CARO vs. CIRO 2026 Fees & R-717 Math Guide:** [https://safetycodeprep.com/guides/reta-caro-vs-ciro-ammonia-guide/](https://safetycodeprep.com/guides/reta-caro-vs-ciro-ammonia-guide/)
 - **FDNY F-60 / G-60 Hot Work 35-Foot Rule & 15 PSIG Acetylene Guide:** [https://safetycodeprep.com/guides/fdny-f60-g60-fire-guard-torch-study-guide-and-35-foot-rule/](https://safetycodeprep.com/guides/fdny-f60-g60-fire-guard-torch-study-guide-and-35-foot-rule/)
 - **Engineering Architecture Write-up (DEV Community):** [Open-Sourcing Trade Exam Math in Python & Node: R-717 Ammonia P-T, PSIA Ratios & ASME Blowdown State Machines](https://dev.to/bianhai/open-sourcing-trade-exam-math-in-python-node-r-717-ammonia-p-t-psia-ratios-asme-blowdown-38ic)
+- **Engineering Architecture Write-up #2 (DEV Community — `v1.2.0`):** [Open-Sourcing Crane Load Chart Deductions, Sling Angle L/H Math & NFPA 72 Voltage Drop in Python & Node](https://dev.to/bianhai/open-sourcing-crane-load-chart-deductions-sling-angle-lh-math-nfpa-72-voltage-drop-in-python--4id9)
 
 ---
 
