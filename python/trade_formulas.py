@@ -573,3 +573,292 @@ def load_official_authorities() -> dict[str, Any]:
     """Load the curated 2026 official .gov / RETA authorities JSON index."""
     data_path = Path(__file__).resolve().parent.parent / "data" / "official_authorities.json"
     return json.loads(data_path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# 4. Nationwide Crane & Rigging (NCCCO Mobile Crane / Rigger / Signalperson)
+# ---------------------------------------------------------------------------
+
+OSHA_1926_1408_TABLE_A: list[tuple[float, float, str]] = [
+    (50.0, 10.0, "Up to 50 kV"),
+    (200.0, 15.0, "Over 50 kV to 200 kV"),
+    (350.0, 20.0, "Over 200 kV to 350 kV"),
+    (500.0, 25.0, "Over 350 kV to 500 kV"),
+    (750.0, 35.0, "Over 500 kV to 750 kV"),
+    (1000.0, 45.0, "Over 750 kV to 1,000 kV"),
+]
+
+
+def nccco_net_load_chart_capacity(
+    gross_capacity_lb: float,
+    deductions_lb: dict[str, float] | list[float],
+    payload_lb: float | None = None,
+) -> dict[str, Any]:
+    """
+    Compute NCCCO Net Capacity = Gross Chart Capacity - Total Deductions
+    (main hook block, headache ball, stowed jib, rigging, spreader bar, wire rope).
+    """
+    if gross_capacity_lb <= 0:
+        raise ValueError("gross_capacity_lb must be > 0.")
+    if isinstance(deductions_lb, dict):
+        items = {k: float(v) for k, v in deductions_lb.items()}
+        if any(v < 0 for v in items.values()):
+            raise ValueError("Deduction weights cannot be negative.")
+        total_deductions = sum(items.values())
+    else:
+        vals = [float(v) for v in deductions_lb]
+        if any(v < 0 for v in vals):
+            raise ValueError("Deduction weights cannot be negative.")
+        total_deductions = sum(vals)
+        items = {f"item_{i+1}": v for i, v in enumerate(vals)}
+
+    net_capacity = gross_capacity_lb - total_deductions
+    out: dict[str, Any] = {
+        "gross_capacity_lb": _round(gross_capacity_lb, 2),
+        "total_deductions_lb": _round(total_deductions, 2),
+        "net_capacity_lb": _round(net_capacity, 2),
+        "deductions_breakdown": items,
+        "code_reference": "NCCCO Mobile Crane Load Chart Deductions (Gross -> Net)",
+    }
+    if payload_lb is not None:
+        if payload_lb < 0:
+            raise ValueError("payload_lb cannot be negative.")
+        utilization_pct = (payload_lb / net_capacity * 100.0) if net_capacity > 0 else 999.9
+        out["payload_lb"] = _round(payload_lb, 2)
+        out["remaining_margin_lb"] = _round(net_capacity - payload_lb, 2)
+        out["net_utilization_pct"] = _round(utilization_pct, 2)
+        out["compliant"] = net_capacity > 0 and payload_lb <= net_capacity
+    return out
+
+
+def rigging_sling_tension_2leg(
+    load_lb: float,
+    sling_length_ft: float,
+    vertical_height_ft: float,
+) -> dict[str, Any]:
+    """
+    Deterministic ASME B30.9 / NCCCO Rigger 2-leg bridle sling tension using exact L/H geometry:
+      Tension_per_leg = (Load / 2) * (L / H)
+    """
+    if load_lb <= 0 or sling_length_ft <= 0 or vertical_height_ft <= 0:
+        raise ValueError("load_lb, sling_length_ft, and vertical_height_ft must all be > 0.")
+    if vertical_height_ft > sling_length_ft:
+        raise ValueError("vertical_height_ft (H) cannot exceed sling_length_ft (L).")
+    lh_multiplier = sling_length_ft / vertical_height_ft
+    tension_per_leg = (load_lb / 2.0) * lh_multiplier
+    angle_deg = math.degrees(math.asin(vertical_height_ft / sling_length_ft))
+    hazard = round(angle_deg, 6) < 30.0
+    return {
+        "load_lb": _round(load_lb, 2),
+        "sling_length_ft": _round(sling_length_ft, 3),
+        "vertical_height_ft": _round(vertical_height_ft, 3),
+        "lh_multiplier": _round(lh_multiplier, 4),
+        "horizontal_angle_deg": _round(angle_deg, 2),
+        "tension_per_leg_lb": _round(tension_per_leg, 2),
+        "below_30_deg_hazard": hazard,
+        "code_reference": "ASME B30.9 / NCCCO Rigger Level I & II",
+        "advisory": (
+            "CRITICAL HAZARD: Horizontal sling angle is below 30 degrees (L/H > 2.0x). Re-rig with longer slings or a spreader bar."
+            if hazard
+            else f"Sling angle {angle_deg:.1f} deg -> L/H tension multiplier = {lh_multiplier:.3f}x."
+        ),
+    }
+
+
+def osha_1926_1408_power_line_clearance(voltage_kv: float | None = None) -> dict[str, Any]:
+    """
+    Look up OSHA 29 CFR 1926.1408 Table A minimum power-line clearance distance for cranes.
+    Pass voltage_kv=None when line voltage is unknown (mandates 20 ft minimum clearance).
+    """
+    if voltage_kv is None:
+        return {
+            "voltage_kv": None,
+            "voltage_bracket": "Unknown voltage (default rule)",
+            "min_clearance_ft": 20.0,
+            "code_reference": "OSHA 29 CFR 1926.1408(a)(2) / Table A",
+        }
+    if voltage_kv < 0:
+        raise ValueError("voltage_kv cannot be negative.")
+    for max_kv, clearance_ft, label in OSHA_1926_1408_TABLE_A:
+        if voltage_kv <= max_kv:
+            return {
+                "voltage_kv": _round(voltage_kv, 2),
+                "voltage_bracket": label,
+                "min_clearance_ft": clearance_ft,
+                "code_reference": "OSHA 29 CFR 1926.1408 Table A",
+            }
+    return {
+        "voltage_kv": _round(voltage_kv, 2),
+        "voltage_bracket": "Over 1,000 kV",
+        "min_clearance_ft": None,
+        "advisory": "Minimum clearance must be established by the utility owner/operator or a registered professional engineer (PE).",
+        "code_reference": "OSHA 29 CFR 1926.1408 Table A",
+    }
+
+
+# ---------------------------------------------------------------------------
+# 5. NICET Fire Alarm Systems (NFPA 72 Battery Sizing & 2-Wire NAC Voltage Drop)
+# ---------------------------------------------------------------------------
+
+NEC_CH9_TABLE8_COPPER_OHM_PER_KFT: dict[int, float] = {
+    18: 7.77,
+    16: 4.89,
+    14: 3.07,
+    12: 1.93,
+    10: 1.21,
+}
+STANDARD_SLA_BATTERY_AH: tuple[int, ...] = (7, 12, 18, 26, 35, 55, 75, 100)
+
+
+def nfpa72_battery_capacity_ah(
+    standby_amps: float,
+    alarm_amps: float,
+    standby_hours: float = 24.0,
+    alarm_minutes: float = 5.0,
+    safety_factor: float = 1.20,
+) -> dict[str, Any]:
+    """
+    Compute NFPA 72 secondary power battery capacity:
+      Ah = ((I_standby * T_standby_hr) + (I_alarm * (T_alarm_min / 60))) * safety_factor
+    """
+    if standby_amps < 0 or alarm_amps < 0 or standby_hours <= 0 or alarm_minutes <= 0 or safety_factor < 1.0:
+        raise ValueError("Invalid negative current/time or safety_factor < 1.0.")
+    standby_ah = standby_amps * standby_hours
+    alarm_ah = alarm_amps * (alarm_minutes / 60.0)
+    raw_ah = standby_ah + alarm_ah
+    required_ah = raw_ah * safety_factor
+    next_std = next((s for s in STANDARD_SLA_BATTERY_AH if s >= required_ah), None)
+    return {
+        "standby_ah": _round(standby_ah, 4),
+        "alarm_ah": _round(alarm_ah, 4),
+        "raw_ah": _round(raw_ah, 4),
+        "safety_factor": _round(safety_factor, 2),
+        "required_ah": _round(required_ah, 3),
+        "recommended_standard_sla_ah": next_std,
+        "code_reference": "NFPA 72 Chapter 10 (Secondary Power Battery Sizing)",
+    }
+
+
+def nfpa72_nac_voltage_drop(
+    one_way_ft: float,
+    total_amps: float,
+    awg: int = 14,
+    start_volts: float = 20.4,
+    min_device_volts: float = 16.0,
+) -> dict[str, Any]:
+    """
+    Compute 2-wire lump-sum NAC voltage drop using NEC Chapter 9 Table 8 copper resistance:
+      V_drop = 2 * (one_way_ft / 1000) * R_ohm_per_kft * total_amps
+    Defaults to 20.4V secondary battery regulated start voltage (NICET exam standard).
+    """
+    if one_way_ft < 0 or total_amps < 0 or start_volts <= 0 or min_device_volts <= 0:
+        raise ValueError("Invalid negative distance/current or non-positive voltage.")
+    if awg not in NEC_CH9_TABLE8_COPPER_OHM_PER_KFT:
+        raise ValueError(f"Unsupported AWG {awg}. Supported: {sorted(NEC_CH9_TABLE8_COPPER_OHM_PER_KFT)}.")
+    r_kft = NEC_CH9_TABLE8_COPPER_OHM_PER_KFT[awg]
+    v_drop = 2.0 * (one_way_ft / 1000.0) * r_kft * total_amps
+    eol_volts = start_volts - v_drop
+    max_allowable_drop = start_volts - min_device_volts
+    pct_drop = (v_drop / start_volts) * 100.0
+    compliant = eol_volts >= min_device_volts
+    return {
+        "awg": awg,
+        "resistance_ohm_per_kft": r_kft,
+        "one_way_ft": _round(one_way_ft, 2),
+        "total_amps": _round(total_amps, 3),
+        "start_volts": _round(start_volts, 2),
+        "min_device_volts": _round(min_device_volts, 2),
+        "voltage_drop_v": _round(v_drop, 3),
+        "end_of_line_volts": _round(eol_volts, 3),
+        "max_allowable_drop_v": _round(max_allowable_drop, 3),
+        "voltage_drop_pct": _round(pct_drop, 2),
+        "compliant": compliant,
+        "code_reference": "NFPA 72 / NEC Chapter 9 Table 8 (2-Wire NAC Voltage Drop)",
+    }
+
+
+# ---------------------------------------------------------------------------
+# 6. US Stationary Engineer (Factor of Evaporation, Efficiency & TDS Blowdown)
+# ---------------------------------------------------------------------------
+
+LATENT_HEAT_212F_BTU_LB: float = 970.3
+
+
+def boiler_factor_of_evaporation(
+    steam_enthalpy_btu_lb: float,
+    feedwater_temp_f: float,
+    actual_steam_lb_hr: float | None = None,
+) -> dict[str, Any]:
+    """
+    Compute Stationary Engineer Factor of Evaporation (FE):
+      FE = (h_steam - (T_fw - 32)) / 970.3
+    """
+    if steam_enthalpy_btu_lb <= 0 or feedwater_temp_f < 32.0:
+        raise ValueError("steam_enthalpy_btu_lb must be > 0 and feedwater_temp_f >= 32 F.")
+    h_fw = feedwater_temp_f - 32.0
+    if steam_enthalpy_btu_lb <= h_fw:
+        raise ValueError("steam_enthalpy_btu_lb must exceed feedwater enthalpy.")
+    fe = (steam_enthalpy_btu_lb - h_fw) / LATENT_HEAT_212F_BTU_LB
+    out: dict[str, Any] = {
+        "steam_enthalpy_btu_lb": _round(steam_enthalpy_btu_lb, 2),
+        "feedwater_enthalpy_btu_lb": _round(h_fw, 2),
+        "factor_of_evaporation": _round(fe, 4),
+        "code_reference": "ASME / NIULPE Stationary Engineer Steam Math (970.3 BTU/lb)",
+    }
+    if actual_steam_lb_hr is not None:
+        if actual_steam_lb_hr < 0:
+            raise ValueError("actual_steam_lb_hr cannot be negative.")
+        eq_evap = actual_steam_lb_hr * fe
+        out["equivalent_evaporation_lb_hr"] = _round(eq_evap, 2)
+        out["developed_bhp"] = _round(eq_evap / BHP_STEAM_LB_PER_HR, 2)
+    return out
+
+
+def boiler_thermal_efficiency_pct(
+    steam_lb_hr: float,
+    steam_enthalpy_btu_lb: float,
+    feedwater_temp_f: float,
+    fuel_rate: float,
+    fuel_hhv_btu: float,
+) -> dict[str, Any]:
+    """
+    Direct-method boiler thermal efficiency:
+      Efficiency (%) = [Steam_lb_hr * (h_steam - (T_fw - 32))] / (Fuel_rate * Fuel_HHV) * 100
+    """
+    if steam_lb_hr <= 0 or fuel_rate <= 0 or fuel_hhv_btu <= 0 or feedwater_temp_f < 32.0:
+        raise ValueError("All flow, enthalpy, and HHV inputs must be positive (T_fw >= 32 F).")
+    h_fw = feedwater_temp_f - 32.0
+    heat_output = steam_lb_hr * (steam_enthalpy_btu_lb - h_fw)
+    heat_input = fuel_rate * fuel_hhv_btu
+    eff = (heat_output / heat_input) * 100.0
+    return {
+        "heat_output_btu_hr": _round(heat_output, 2),
+        "heat_input_btu_hr": _round(heat_input, 2),
+        "thermal_efficiency_pct": _round(eff, 2),
+        "code_reference": "ASME PTC 4 / Stationary Engineer Direct Efficiency",
+    }
+
+
+def boiler_tds_blowdown_rate(
+    steam_lb_hr: float,
+    makeup_tds_ppm: float,
+    max_boiler_tds_ppm: float,
+) -> dict[str, Any]:
+    """
+    Compute Stationary Engineer Boiler TDS Cycles of Concentration & Continuous Blowdown:
+      C = TDS_boiler / TDS_makeup
+      Blowdown_lb_hr = Steam_lb_hr / (C - 1)
+    """
+    if steam_lb_hr <= 0 or makeup_tds_ppm <= 0 or max_boiler_tds_ppm <= makeup_tds_ppm:
+        raise ValueError("Require steam_lb_hr > 0 and max_boiler_tds_ppm > makeup_tds_ppm > 0.")
+    cycles = max_boiler_tds_ppm / makeup_tds_ppm
+    blowdown_lb_hr = steam_lb_hr / (cycles - 1.0)
+    feedwater_lb_hr = steam_lb_hr + blowdown_lb_hr
+    blowdown_pct_of_fw = (blowdown_lb_hr / feedwater_lb_hr) * 100.0
+    return {
+        "cycles_of_concentration": _round(cycles, 2),
+        "blowdown_lb_hr": _round(blowdown_lb_hr, 2),
+        "required_feedwater_lb_hr": _round(feedwater_lb_hr, 2),
+        "blowdown_pct_of_feedwater": _round(blowdown_pct_of_fw, 2),
+        "code_reference": "ABMA / ASME Boiler Water Chemistry (S / (C - 1))",
+    }

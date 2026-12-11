@@ -1,7 +1,7 @@
 {
   "name": "safetycodeprep-trade-formulas",
-  "version": "1.0.0",
-  "description": "Zero-dependency deterministic engineering formulas and verified 2026 official .gov/RETA exam index for NYC FDNY COF, NJ/MN/MA Boiler Operator, and RETA CARO/CIRO R-717 Ammonia Refrigeration licensing exams.",
+  "version": "1.2.0",
+  "description": "Zero-dependency deterministic Python & Node ESM engineering formulas for US trade licensing exams: NCCCO Crane & Rigging, NICET NFPA 72 Fire Alarm, NYC FDNY COF, Stationary Engineer / State Boiler & RETA CARO/CIRO Ammonia.",
   "type": "module",
   "main": "./js/trade_formulas.mjs",
   "exports": {
@@ -19,7 +19,14 @@
     "nj-black-seal",
     "fdny-cof",
     "stationary-engineer",
-    "trade-exams"
+    "trade-exams",
+    "nccco",
+    "crane-load-chart",
+    "rigging-sling-tension",
+    "nicet-fire-alarm",
+    "nfpa-72",
+    "voltage-drop",
+    "boiler-efficiency"
   ],
   "author": "bianhai-111 / SafetyCodePrep (https://safetycodeprep.com)",
   "license": "MIT"

@@ -12,6 +12,9 @@
   - [NYC FDNY F-01 50,000 Sq Ft Fire Guard Staffing Calculator](https://safetycodeprep.com/tools/fdny-50000-sqft-fire-guard-calculator/)
   - [NYC FDNY S-95 FACP Signal Decoder (Alarm / Supervisory / Trouble)](https://safetycodeprep.com/tools/fdny-facp-signal-decoder/)
   - [NYC FDNY F-60 / G-60 Hot Work 35-ft Clearance & 15 PSIG Acetylene Checker](https://safetycodeprep.com/tools/fdny-hot-work-clearance-checker/)
+  - [NCCCO Crane Load Chart, Sling Tension & OSHA 1926.1408 Power Line Calculator](https://safetycodeprep.com/tools/crane-load-chart-sling-tension-calculator/)
+  - [NICET NFPA 72 Battery Sizing (24h+5/15m ×1.20) & 2-Wire NAC Voltage Drop Calculator](https://safetycodeprep.com/tools/nicet-nfpa72-battery-voltage-drop-calculator/)
+  - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
 - **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
   - [FDNY F-01 Fire Guard 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=L6fCTCPm3z4)
   - [NJ Black Seal Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=OYRV1w20Bdc)
@@ -100,6 +103,30 @@ console.log(fdnyCheckAcetylenePressure(18));   // { compliant: false, explosion_
 
 ---
 
+### 4. Nationwide Crane & Rigging (NCCCO Mobile Crane · Rigger · Signalperson) — *New in `v1.2.0`*
+
+| Calculation | Deterministic Formula | Exam Safety / Trap Rule |
+| :--- | :--- | :--- |
+| **Net Load Chart Capacity** | $\text{Net} = \text{Gross Chart} - \sum \text{Deductions}$ | Deduct main block, headache ball, stowed jib, spreader bar & rigging; never interpolate between radii |
+| **2-Leg Sling Tension ($L/H$)** | $T_{\text{leg}} = \dfrac{\text{Load}}{2} \times \dfrac{L}{H}$ | At $30^\circ$ horizontal angle, $L/H = 2.00\times$ (each leg carries **100%** of load weight; ASME B30.9 warns against $<30^\circ$) |
+| **OSHA 1926.1408 Table A** | $\le 50\text{ kV}: 10\text{ ft}$ · $50\text{–}200\text{ kV}: 15\text{ ft}$ · $200\text{–}350\text{ kV}: 20\text{ ft}$ | Unknown power-line voltage mandates **20 ft** minimum clearance by default |
+
+### 5. NICET Fire Alarm Systems Level I & II (NFPA 72 & NEC Ch. 9 Table 8) — *New in `v1.2.0`*
+
+| Calculation | Deterministic Formula | Exam Safety / Trap Rule |
+| :--- | :--- | :--- |
+| **NFPA 72 Battery Sizing** | $\text{Ah} = (I_{\text{stby}} \cdot T_{\text{stby}} + I_{\text{alm}} \cdot \tfrac{T_{\text{alm}}}{60}) \times 1.20$ | Standard: 24h standby + 5 min alarm (15 min EVACS), round up to next standard SLA size |
+| **2-Wire NAC Voltage Drop** | $V_{\text{drop}} = 2 \times \tfrac{L_{\text{one-way}}}{1000} \times R_{\Omega/\text{kft}} \times I_{\text{total}}$ | Start at **20.4 V** regulated secondary battery output (NOT nominal 24 V!) and keep end-of-line $\ge 16.0\text{ V}$ |
+
+### 6. US Stationary Engineer (NIULPE & Municipal Boiler Boards) — *New in `v1.2.0`*
+
+| Calculation | Deterministic Formula | Exam Safety / Trap Rule |
+| :--- | :--- | :--- |
+| **Factor of Evaporation (FE)** | $\text{FE} = \dfrac{h_{\text{steam}} - (T_{\text{fw}} - 32)}{970.3}$ | $970.3\text{ BTU/lb}$ is latent heat of vaporization from & at $212^\circ\text{F}$ |
+| **Boiler TDS Blowdown Rate** | $C = \dfrac{\text{TDS}_{\text{boiler}}}{\text{TDS}_{\text{makeup}}},\quad B = \dfrac{S}{C - 1}$ | Computes continuous blowdown $\text{lb/hr}$ required to hold target boiler water TDS cycles |
+
+---
+
 ## Verified 2026 Official Exam Authorities (`data/official_authorities.json`)
 
 | Credential | Issuing Authority | Format & Limits | Pass Score | 2026 Official Fee | Free Study & Practice |
@@ -110,6 +137,9 @@ console.log(fdnyCheckAcetylenePressure(18));   // { compliant: false, explosion_
 | **MA 2nd Class Fireman** | [MA DFS (`mass.gov`)](https://www.mass.gov/info-details/boiler-pressure-vessel-program-licensing-exams) | 50 Qs written (**up to 4 hrs**) **+ Oral Board** | **70%** | **$100** (Form BPV-010) | [MA 2nd Fireman Prep](https://safetycodeprep.com/exams/ma-fireman-boiler/) |
 | **RETA CARO** | [RETA (`reta.com`)](https://www.reta.com/page/CARO) | Kryterion CBT (110 Qs / 100 scored, 180 min) | **70%** | **$570** member / **$865** non-member ($380/$580 retest) | [RETA CARO Prep](https://safetycodeprep.com/exams/reta-caro/) |
 | **RETA CIRO** | [RETA (`reta.com`)](https://www.reta.com/page/CIRO) | Kryterion CBT (135 Qs / 125 scored, 180 min) | **70%** | **$570** member / **$865** non-member ($380/$580 retest) | [RETA CIRO Prep](https://safetycodeprep.com/exams/reta-ciro/) |
+| **NICET Fire Alarm (L1–2)** | [NICET (`nicet.org`)](https://www.nicet.org/certification-programs/electrical-and-mechanical-systems/fire-alarm-systems/) | Pearson VUE Open-Book CBT (85–110 Qs, 110–130 min) | **70% scaled** | **~$240** (L1) / **~$315** (L2) | [NICET Fire Alarm Prep](https://safetycodeprep.com/exams/nicet-fire-alarm/) |
+| **US Stationary Engineer** | [NIULPE](https://niulpe.org/) / State & City Boards | Closed-book Steam & Plant Operations (75 Q sim, 150 min) | **70%** | **$50–$200+** (board varies) | [Stationary Engineer Prep](https://safetycodeprep.com/exams/stationary-engineer/) |
+| **NCCCO Crane & Rigging** | [NCCCO (`nccco.org`)](https://www.nccco.org/) | Written Core (90Q/90m) + Spec. (26Q/60m) + Practical | **70% scaled** | **~$205–$290+** written + practical | [Mobile Crane](https://safetycodeprep.com/exams/nccco-mobile-crane/) · [Rigger](https://safetycodeprep.com/exams/nccco-rigger/) · [Signalperson](https://safetycodeprep.com/exams/nccco-signalperson/) |
 
 ---
 

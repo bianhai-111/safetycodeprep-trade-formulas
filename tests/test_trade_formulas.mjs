@@ -184,3 +184,37 @@ describe("NYC FDNY COF Rules & Official 2026 Authorities Index", () => {
     assert.equal(authorities.reta_ammonia.fees_usd.retest_1yr_non_member, 580);
   });
 });
+
+
+describe("v1.2.0 NCCCO, NICET & Stationary Engineer formulas", () => {
+  it("matches Python parity for NCCCO load charts, slings, NFPA 72 & boiler TDS", async () => {
+  const m = await import("../js/trade_formulas.mjs");
+  const cap = m.ncccoNetLoadChartCapacity(24000, { main_block: 850, stowed_jib: 1400, rigging: 350 }, 20000);
+  assert.equal(cap.net_capacity_lb, 21400);
+  assert.equal(cap.compliant, true);
+
+  const sling = m.riggingSlingTension2Leg(10000, 10, 5);
+  assert.equal(sling.lh_multiplier, 2);
+  assert.equal(sling.tension_per_leg_lb, 10000);
+  assert.equal(sling.below_30_deg_hazard, false);
+
+  assert.equal(m.osha19261408PowerLineClearance(null).min_clearance_ft, 20);
+  assert.equal(m.osha19261408PowerLineClearance(138).min_clearance_ft, 15);
+
+  const batt = m.nfpa72BatteryCapacityAh(0.25, 1.5, 24, 15, 1.2);
+  assert.equal(batt.required_ah, 7.65);
+  assert.equal(batt.recommended_standard_sla_ah, 12);
+
+  const vd = m.nfpa72NacVoltageDrop(400, 1.5, 14, 20.4, 16.0);
+  assert.equal(vd.voltage_drop_v, 3.684);
+  assert.equal(vd.end_of_line_volts, 16.716);
+  assert.equal(vd.compliant, true);
+
+  const eff = m.boilerThermalEfficiencyPct(10000, 1190, 200, 12500, 1000);
+  assert.equal(eff.thermal_efficiency_pct, 81.76);
+
+  const tds = m.boilerTdsBlowdownRate(20000, 250, 2500);
+  assert.equal(tds.cycles_of_concentration, 10);
+  assert.ok(Math.abs(tds.blowdown_lb_hr - 2222.22) < 0.05);
+});
+});

@@ -505,3 +505,229 @@ export function loadOfficialAuthorities() {
   const dataPath = resolve(here, "..", "data", "official_authorities.json");
   return JSON.parse(readFileSync(dataPath, "utf-8"));
 }
+
+
+// ---------------------------------------------------------------------------
+// 4. Nationwide Crane & Rigging (NCCCO Mobile Crane / Rigger / Signalperson)
+// ---------------------------------------------------------------------------
+
+export const OSHA_1926_1408_TABLE_A = [
+  [50, 10, "Up to 50 kV"],
+  [200, 15, "Over 50 kV to 200 kV"],
+  [350, 20, "Over 200 kV to 350 kV"],
+  [500, 25, "Over 350 kV to 500 kV"],
+  [750, 35, "Over 500 kV to 750 kV"],
+  [1000, 45, "Over 750 kV to 1,000 kV"],
+];
+
+export function ncccoNetLoadChartCapacity(grossCapacityLb, deductionsLb, payloadLb = null) {
+  if (grossCapacityLb <= 0) {
+    throw new RangeError("grossCapacityLb must be > 0.");
+  }
+  const items = Array.isArray(deductionsLb)
+    ? Object.fromEntries(deductionsLb.map((v, i) => [`item_${i + 1}`, Number(v)]))
+    : Object.fromEntries(Object.entries(deductionsLb).map(([k, v]) => [k, Number(v)]));
+  const vals = Object.values(items);
+  if (vals.some((v) => v < 0 || Number.isNaN(v))) {
+    throw new RangeError("Deduction weights cannot be negative.");
+  }
+  const totalDeductions = vals.reduce((a, b) => a + b, 0);
+  const netCapacity = grossCapacityLb - totalDeductions;
+  const out = {
+    gross_capacity_lb: round(grossCapacityLb, 2),
+    total_deductions_lb: round(totalDeductions, 2),
+    net_capacity_lb: round(netCapacity, 2),
+    deductions_breakdown: items,
+    code_reference: "NCCCO Mobile Crane Load Chart Deductions (Gross -> Net)",
+  };
+  if (payloadLb !== null && payloadLb !== undefined) {
+    if (payloadLb < 0) throw new RangeError("payloadLb cannot be negative.");
+    const util = netCapacity > 0 ? (payloadLb / netCapacity) * 100 : 999.9;
+    out.payload_lb = round(payloadLb, 2);
+    out.remaining_margin_lb = round(netCapacity - payloadLb, 2);
+    out.net_utilization_pct = round(util, 2);
+    out.compliant = netCapacity > 0 && payloadLb <= netCapacity;
+  }
+  return out;
+}
+
+export function riggingSlingTension2Leg(loadLb, slingLengthFt, verticalHeightFt) {
+  if (loadLb <= 0 || slingLengthFt <= 0 || verticalHeightFt <= 0) {
+    throw new RangeError("loadLb, slingLengthFt, and verticalHeightFt must all be > 0.");
+  }
+  if (verticalHeightFt > slingLengthFt) {
+    throw new RangeError("verticalHeightFt (H) cannot exceed slingLengthFt (L).");
+  }
+  const lh = slingLengthFt / verticalHeightFt;
+  const tension = (loadLb / 2) * lh;
+  const angleDeg = (Math.asin(verticalHeightFt / slingLengthFt) * 180) / Math.PI;
+  const hazard = Number(angleDeg.toFixed(6)) < 30;
+  return {
+    load_lb: round(loadLb, 2),
+    sling_length_ft: round(slingLengthFt, 3),
+    vertical_height_ft: round(verticalHeightFt, 3),
+    lh_multiplier: round(lh, 4),
+    horizontal_angle_deg: round(angleDeg, 2),
+    tension_per_leg_lb: round(tension, 2),
+    below_30_deg_hazard: hazard,
+    code_reference: "ASME B30.9 / NCCCO Rigger Level I & II",
+  };
+}
+
+export function osha19261408PowerLineClearance(voltageKv = null) {
+  if (voltageKv === null || voltageKv === undefined) {
+    return {
+      voltage_kv: null,
+      voltage_bracket: "Unknown voltage (default rule)",
+      min_clearance_ft: 20,
+      code_reference: "OSHA 29 CFR 1926.1408(a)(2) / Table A",
+    };
+  }
+  if (voltageKv < 0) throw new RangeError("voltageKv cannot be negative.");
+  for (const [maxKv, clearanceFt, label] of OSHA_1926_1408_TABLE_A) {
+    if (voltageKv <= maxKv) {
+      return {
+        voltage_kv: round(voltageKv, 2),
+        voltage_bracket: label,
+        min_clearance_ft: clearanceFt,
+        code_reference: "OSHA 29 CFR 1926.1408 Table A",
+      };
+    }
+  }
+  return {
+    voltage_kv: round(voltageKv, 2),
+    voltage_bracket: "Over 1,000 kV",
+    min_clearance_ft: null,
+    code_reference: "OSHA 29 CFR 1926.1408 Table A",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 5. NICET Fire Alarm Systems (NFPA 72 Battery Sizing & 2-Wire NAC Voltage Drop)
+// ---------------------------------------------------------------------------
+
+export const NEC_CH9_TABLE8_COPPER_OHM_PER_KFT = {
+  18: 7.77,
+  16: 4.89,
+  14: 3.07,
+  12: 1.93,
+  10: 1.21,
+};
+const STANDARD_SLA_BATTERY_AH = [7, 12, 18, 26, 35, 55, 75, 100];
+
+export function nfpa72BatteryCapacityAh(
+  standbyAmps,
+  alarmAmps,
+  standbyHours = 24,
+  alarmMinutes = 5,
+  safetyFactor = 1.2
+) {
+  if (standbyAmps < 0 || alarmAmps < 0 || standbyHours <= 0 || alarmMinutes <= 0 || safetyFactor < 1) {
+    throw new RangeError("Invalid battery sizing parameters.");
+  }
+  const standbyAh = standbyAmps * standbyHours;
+  const alarmAh = alarmAmps * (alarmMinutes / 60);
+  const rawAh = standbyAh + alarmAh;
+  const requiredAh = rawAh * safetyFactor;
+  const recommended = STANDARD_SLA_BATTERY_AH.find((s) => s >= requiredAh) ?? null;
+  return {
+    standby_ah: round(standbyAh, 4),
+    alarm_ah: round(alarmAh, 4),
+    raw_ah: round(rawAh, 4),
+    safety_factor: round(safetyFactor, 2),
+    required_ah: round(requiredAh, 3),
+    recommended_standard_sla_ah: recommended,
+    code_reference: "NFPA 72 Chapter 10 (Secondary Power Battery Sizing)",
+  };
+}
+
+export function nfpa72NacVoltageDrop(
+  oneWayFt,
+  totalAmps,
+  awg = 14,
+  startVolts = 20.4,
+  minDeviceVolts = 16.0
+) {
+  if (oneWayFt < 0 || totalAmps < 0 || startVolts <= 0 || minDeviceVolts <= 0) {
+    throw new RangeError("Invalid voltage drop parameters.");
+  }
+  const rKft = NEC_CH9_TABLE8_COPPER_OHM_PER_KFT[awg];
+  if (rKft === undefined) {
+    throw new RangeError(`Unsupported AWG ${awg}.`);
+  }
+  const vDrop = 2 * (oneWayFt / 1000) * rKft * totalAmps;
+  const eolVolts = startVolts - vDrop;
+  return {
+    awg,
+    resistance_ohm_per_kft: rKft,
+    one_way_ft: round(oneWayFt, 2),
+    total_amps: round(totalAmps, 3),
+    start_volts: round(startVolts, 2),
+    min_device_volts: round(minDeviceVolts, 2),
+    voltage_drop_v: round(vDrop, 3),
+    end_of_line_volts: round(eolVolts, 3),
+    max_allowable_drop_v: round(startVolts - minDeviceVolts, 3),
+    voltage_drop_pct: round((vDrop / startVolts) * 100, 2),
+    compliant: eolVolts >= minDeviceVolts,
+    code_reference: "NFPA 72 / NEC Chapter 9 Table 8 (2-Wire NAC Voltage Drop)",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 6. US Stationary Engineer (Factor of Evaporation, Efficiency & TDS Blowdown)
+// ---------------------------------------------------------------------------
+
+export const LATENT_HEAT_212F_BTU_LB = 970.3;
+
+export function boilerFactorOfEvaporation(steamEnthalpyBtuLb, feedwaterTempF, actualSteamLbHr = null) {
+  if (steamEnthalpyBtuLb <= 0 || feedwaterTempF < 32) {
+    throw new RangeError("Invalid steam enthalpy or feedwater temperature.");
+  }
+  const hFw = feedwaterTempF - 32;
+  if (steamEnthalpyBtuLb <= hFw) throw new RangeError("Steam enthalpy must exceed feedwater enthalpy.");
+  const fe = (steamEnthalpyBtuLb - hFw) / LATENT_HEAT_212F_BTU_LB;
+  const out = {
+    steam_enthalpy_btu_lb: round(steamEnthalpyBtuLb, 2),
+    feedwater_enthalpy_btu_lb: round(hFw, 2),
+    factor_of_evaporation: round(fe, 4),
+    code_reference: "ASME / NIULPE Stationary Engineer Steam Math (970.3 BTU/lb)",
+  };
+  if (actualSteamLbHr !== null && actualSteamLbHr !== undefined) {
+    if (actualSteamLbHr < 0) throw new RangeError("actualSteamLbHr cannot be negative.");
+    const eqEvap = actualSteamLbHr * fe;
+    out.equivalent_evaporation_lb_hr = round(eqEvap, 2);
+    out.developed_bhp = round(eqEvap / BHP_STEAM_LB_PER_HR, 2);
+  }
+  return out;
+}
+
+export function boilerThermalEfficiencyPct(steamLbHr, steamEnthalpyBtuLb, feedwaterTempF, fuelRate, fuelHhvBtu) {
+  if (steamLbHr <= 0 || fuelRate <= 0 || fuelHhvBtu <= 0 || feedwaterTempF < 32) {
+    throw new RangeError("All flow, enthalpy, and HHV inputs must be positive.");
+  }
+  const hFw = feedwaterTempF - 32;
+  const heatOut = steamLbHr * (steamEnthalpyBtuLb - hFw);
+  const heatIn = fuelRate * fuelHhvBtu;
+  return {
+    heat_output_btu_hr: round(heatOut, 2),
+    heat_input_btu_hr: round(heatIn, 2),
+    thermal_efficiency_pct: round((heatOut / heatIn) * 100, 2),
+    code_reference: "ASME PTC 4 / Stationary Engineer Direct Efficiency",
+  };
+}
+
+export function boilerTdsBlowdownRate(steamLbHr, makeupTdsPpm, maxBoilerTdsPpm) {
+  if (steamLbHr <= 0 || makeupTdsPpm <= 0 || maxBoilerTdsPpm <= makeupTdsPpm) {
+    throw new RangeError("Require steamLbHr > 0 and maxBoilerTdsPpm > makeupTdsPpm > 0.");
+  }
+  const cycles = maxBoilerTdsPpm / makeupTdsPpm;
+  const blowdown = steamLbHr / (cycles - 1);
+  const fw = steamLbHr + blowdown;
+  return {
+    cycles_of_concentration: round(cycles, 2),
+    blowdown_lb_hr: round(blowdown, 2),
+    required_feedwater_lb_hr: round(fw, 2),
+    blowdown_pct_of_feedwater: round((blowdown / fw) * 100, 2),
+    code_reference: "ABMA / ASME Boiler Water Chemistry (S / (C - 1))",
+  };
+}

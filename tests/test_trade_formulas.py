@@ -215,3 +215,62 @@ class TestFdnyCofRulesAndAuthoritiesData:
         assert reta["fees_usd"]["retest_1yr_non_member"] == 580
         assert reta["credentials"]["CARO"]["total_questions"] == 110
         assert reta["credentials"]["CIRO"]["total_questions"] == 135
+
+
+def test_v120_nccco_nicet_stationary():
+    from python.trade_formulas import (
+        nccco_net_load_chart_capacity,
+        rigging_sling_tension_2leg,
+        osha_1926_1408_power_line_clearance,
+        nfpa72_battery_capacity_ah,
+        nfpa72_nac_voltage_drop,
+        boiler_factor_of_evaporation,
+        boiler_thermal_efficiency_pct,
+        boiler_tds_blowdown_rate,
+    )
+
+    # NCCCO Gross -> Net capacity
+    cap = nccco_net_load_chart_capacity(
+        gross_capacity_lb=24000,
+        deductions_lb={"main_block": 850, "stowed_jib": 1400, "rigging": 350},
+        payload_lb=20000,
+    )
+    assert cap["total_deductions_lb"] == 2600.0
+    assert cap["net_capacity_lb"] == 21400.0
+    assert cap["compliant"] is True
+
+    # 2-Leg Sling Angle L/H at exact 30 degrees (L=10, H=5 -> L/H = 2.0)
+    sling = rigging_sling_tension_2leg(load_lb=10000, sling_length_ft=10, vertical_height_ft=5)
+    assert sling["lh_multiplier"] == 2.0
+    assert sling["tension_per_leg_lb"] == 10000.0
+    assert sling["below_30_deg_hazard"] is False
+
+    # Below 30 deg hazard
+    sling_bad = rigging_sling_tension_2leg(load_lb=10000, sling_length_ft=10, vertical_height_ft=4)
+    assert sling_bad["below_30_deg_hazard"] is True
+
+    # OSHA 1926.1408 Table A
+    assert osha_1926_1408_power_line_clearance(None)["min_clearance_ft"] == 20.0
+    assert osha_1926_1408_power_line_clearance(13.8)["min_clearance_ft"] == 10.0
+    assert osha_1926_1408_power_line_clearance(138.0)["min_clearance_ft"] == 15.0
+    assert osha_1926_1408_power_line_clearance(345.0)["min_clearance_ft"] == 20.0
+
+    # NICET NFPA 72 battery sizing: 0.25A*24h + 1.5A*(15/60) = 6.375 * 1.20 = 7.65 Ah -> 12 Ah SLA
+    batt = nfpa72_battery_capacity_ah(0.25, 1.5, standby_hours=24, alarm_minutes=15, safety_factor=1.20)
+    assert batt["required_ah"] == 7.65
+    assert batt["recommended_standard_sla_ah"] == 12
+
+    # NICET 2-wire NAC voltage drop (14 AWG, 350 ft, 1.5 A, 20.4 V start)
+    vd = nfpa72_nac_voltage_drop(one_way_ft=400, total_amps=1.5, awg=14, start_volts=20.4, min_device_volts=16.0)
+    assert vd["voltage_drop_v"] == 3.684
+    assert vd["end_of_line_volts"] == 16.716
+    assert vd["compliant"] is True
+
+    # Stationary Engineer FE, Efficiency & TDS Blowdown
+    fe = boiler_factor_of_evaporation(steam_enthalpy_btu_lb=1195.0, feedwater_temp_f=212.0, actual_steam_lb_hr=34500)
+    assert abs(fe["factor_of_evaporation"] - 1.0461) < 0.001
+    eff = boiler_thermal_efficiency_pct(10000, 1190.0, 200.0, 12500.0, 1000.0)
+    assert eff["thermal_efficiency_pct"] == 81.76
+    tds = boiler_tds_blowdown_rate(steam_lb_hr=20000, makeup_tds_ppm=250, max_boiler_tds_ppm=2500)
+    assert tds["cycles_of_concentration"] == 10.0
+    assert abs(tds["blowdown_lb_hr"] - 2222.22) < 0.05
