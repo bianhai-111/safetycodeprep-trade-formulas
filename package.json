@@ -26,8 +26,15 @@
     "nicet-fire-alarm",
     "nfpa-72",
     "voltage-drop",
-    "boiler-efficiency"
+    "boiler-efficiency",
+    "mcp",
+    "engineering-calculators"
   ],
+  "homepage": "https://safetycodeprep.com/tools/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bianhai-111/safetycodeprep-trade-formulas.git"
+  },
   "author": "bianhai-111 / SafetyCodePrep (https://safetycodeprep.com)",
   "license": "MIT"
 }

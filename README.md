@@ -13,12 +13,21 @@
   - [NYC FDNY S-95 FACP Signal Decoder (Alarm / Supervisory / Trouble)](https://safetycodeprep.com/tools/fdny-facp-signal-decoder/)
   - [NYC FDNY F-60 / G-60 Hot Work 35-ft Clearance & 15 PSIG Acetylene Checker](https://safetycodeprep.com/tools/fdny-hot-work-clearance-checker/)
   - [NCCCO Crane Load Chart, Sling Tension & OSHA 1926.1408 Power Line Calculator](https://safetycodeprep.com/tools/crane-load-chart-sling-tension-calculator/)
+  - [OSHA & ASME B30.5 Crane Hand Signals Visual Decoder & Quiz (NCCCO Signalperson)](https://safetycodeprep.com/tools/nccco-crane-hand-signals-quiz/)
   - [NICET NFPA 72 Battery Sizing (24h+5/15m ×1.20) & 2-Wire NAC Voltage Drop Calculator](https://safetycodeprep.com/tools/nicet-nfpa72-battery-voltage-drop-calculator/)
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
+  - [All 13 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
+- **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
+  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · MIT open formulas, zero paid exam items)
+  - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
 - **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
   - [FDNY F-01 Fire Guard 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=L6fCTCPm3z4)
+  - [FDNY S-95 Fire Alarm Supervision 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=x8lbS-5yEXI)
+  - [FDNY F-60 / G-60 Torch Watch & Hot Work 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=61O4oLZCDI8)
   - [NJ Black Seal Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=OYRV1w20Bdc)
+  - [MA 2nd Class Fireman Boiler & Oral Board 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=ZH2wc-v751k)
   - [RETA CARO Ammonia Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5A4YkMEvDi4)
+  - [RETA CIRO Industrial Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=nkee_BSfj68)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
@@ -152,6 +161,28 @@ pytest -v
 # Node.js built-in test runner (Node 18+)
 node --test
 ```
+
+## Live MCP Server for AI Agents (`https://safetycodeprep.com/mcp`)
+
+AI agents (Claude Desktop, Cursor, ChatGPT MCP clients, or custom scripts) can invoke all 6 deterministic trade-code formula modules directly over **MCP Streamable HTTP (JSON-RPC 2.0)** with zero API key:
+
+```bash
+# 1. Discover available engineering tools
+curl -s https://safetycodeprep.com/mcp
+
+# 2. Call NCCCO crane load-chart, 2-leg L/H sling tension & OSHA 1926.1408 Table A clearance
+curl -s -X POST https://safetycodeprep.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"nccco_crane_load_chart_and_sling_tension","arguments":{"gross_capacity_lb":30000,"deductions_lb":3200,"load_weight_lb":22000,"sling_angle_deg":45,"power_line_kv":138}}}'
+```
+
+---
+
+## Standalone MIT CLI Gists
+- **RETA R-717 Ammonia P-T, PSIA & Superheat:** [gist.github.com/bianhai-111/503786c1af1f304c99404f56e27b9947](https://gist.github.com/bianhai-111/503786c1af1f304c99404f56e27b9947)
+- **NCCCO Load Chart, Sling Tension L/H & OSHA 1926.1408:** [gist.github.com/bianhai-111/012a67c0ab342f01ad3113b451ab32aa](https://gist.github.com/bianhai-111/012a67c0ab342f01ad3113b451ab32aa)
+- **NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop:** [gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1](https://gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1)
+- **US Stationary Engineer FE (970.3), TDS Blowdown & Pump NPSH:** [gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba](https://gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba)
 
 ---
 

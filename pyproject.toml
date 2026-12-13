@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safetycodeprep-trade-formulas"
+version = "1.2.0"
+description = "Zero-dependency deterministic US industrial trade engineering formulas for NCCCO Crane/Rigging, NICET Fire Alarm (NFPA 72), Stationary Engineer/ASME Boilers, RETA R-717 Ammonia, and NYC FDNY COF."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "SafetyCodePrep", email = "support@safetycodeprep.com"}]
+keywords = ["nccco", "nicet", "nfpa-72", "reta-caro", "r717", "ammonia", "asme-boiler", "fdny", "stationary-engineer", "engineering"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://safetycodeprep.com/tools/"
+Repository = "https://github.com/bianhai-111/safetycodeprep-trade-formulas"
+"MCP Endpoint" = "https://safetycodeprep.com/mcp"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.packages.find]
+include = ["python*"]
