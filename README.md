@@ -15,8 +15,9 @@
   - [NCCCO Crane Load Chart, Sling Tension & OSHA 1926.1408 Power Line Calculator](https://safetycodeprep.com/tools/crane-load-chart-sling-tension-calculator/)
   - [OSHA & ASME B30.5 Crane Hand Signals Visual Decoder & Quiz (NCCCO Signalperson)](https://safetycodeprep.com/tools/nccco-crane-hand-signals-quiz/)
   - [NICET NFPA 72 Battery Sizing (24h+5/15m ×1.20) & 2-Wire NAC Voltage Drop Calculator](https://safetycodeprep.com/tools/nicet-nfpa72-battery-voltage-drop-calculator/)
+  - [NFPA 72 Smoke & Heat Detector Spacing & Table 17.6.3.5.1 Ceiling Height Calculator](https://safetycodeprep.com/tools/nfpa-72-smoke-detector-spacing-calculator/)
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
-  - [All 13 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
+  - [All 14 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
   - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · MIT open formulas, zero paid exam items)
   - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
@@ -25,6 +26,7 @@
   - [FDNY S-95 Fire Alarm Supervision 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=x8lbS-5yEXI)
   - [FDNY F-60 / G-60 Torch Watch & Hot Work 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=61O4oLZCDI8)
   - [NJ Black Seal Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=OYRV1w20Bdc)
+  - [MN Special Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=HR2hfkEphic)
   - [MA 2nd Class Fireman Boiler & Oral Board 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=ZH2wc-v751k)
   - [RETA CARO Ammonia Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5A4YkMEvDi4)
   - [RETA CIRO Industrial Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=nkee_BSfj68)
