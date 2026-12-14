@@ -1,5 +1,7 @@
 # SafetyCodePrep U.S. Trade Licensing Engineering Formulas & Official 2026 Authority Index
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/safetycodeprep-com-mcp-f5281117/badge.svg)](https://www.tensorblock.co/mcp/servers/safetycodeprep-com-mcp-f5281117)
+
 > **FTC & Non-Affiliation Disclaimer:** This open-source library and dataset is an **independent educational and engineering reference** maintained by [SafetyCodePrep (`safetycodeprep.com`)](https://safetycodeprep.com). It is **NOT affiliated with, endorsed by, sponsored by, or officially connected to** the New York City Fire Department (FDNY), New Jersey Department of Labor (NJDOL), Minnesota Department of Labor and Industry (MN DLI), Massachusetts Department of Fire Services (MA DFS), ASME, ASHRAE, or the Refrigerating Engineers & Technicians Association (RETA). Always verify current codes, study booklets, and exam fees directly with the issuing authority before applying or operating pressurized equipment.
 
 **Deterministic, zero-hallucination Python & Node ESM engineering formulas (zero external dependencies) plus a verified 2026 `.gov` / RETA authority dataset for U.S. fire safety, stationary boiler, and industrial ammonia refrigeration licensing exams.**
