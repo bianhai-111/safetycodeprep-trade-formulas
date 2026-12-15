@@ -30,6 +30,7 @@
   - [MA 2nd Class Fireman Boiler & Oral Board 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=ZH2wc-v751k)
   - [RETA CARO Ammonia Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5A4YkMEvDi4)
   - [RETA CIRO Industrial Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=nkee_BSfj68)
+  - [NCCCO Mobile Crane Core & TLL Load Charts 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=wiLdX1ezwAA)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
