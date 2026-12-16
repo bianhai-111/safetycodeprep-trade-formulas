@@ -862,3 +862,115 @@ def boiler_tds_blowdown_rate(
         "blowdown_pct_of_feedwater": _round(blowdown_pct_of_fw, 2),
         "code_reference": "ABMA / ASME Boiler Water Chemistry (S / (C - 1))",
     }
+
+
+# ---------------------------------------------------------------------------
+# 7. NFPA 72 Ch. 17 Detector Spacing & ASME / MA Boiler Safety Limits (v1.3.0)
+# ---------------------------------------------------------------------------
+
+# NFPA 72 Table 17.6.3.5.1 heat detector spacing multipliers by ceiling height (ft).
+NFPA72_HEAT_CEILING_TABLE: tuple[tuple[int, float], ...] = (
+    (10, 1.00),
+    (12, 0.91),
+    (14, 0.84),
+    (16, 0.77),
+    (18, 0.71),
+    (20, 0.64),
+    (22, 0.58),
+    (24, 0.52),
+    (26, 0.46),
+    (28, 0.40),
+    (30, 0.34),
+)
+
+
+def nfpa72_detector_spacing(
+    room_length_ft: float,
+    room_width_ft: float,
+    nominal_spacing_ft: float = 30.0,
+    ceiling_height_ft: float = 10.0,
+    heat_listed_spacing_ft: float = 50.0,
+    beam_depth_in: float | None = None,
+    beam_spacing_ft: float | None = None,
+) -> dict[str, Any]:
+    """
+    Compute NFPA 72 Chapter 17 spot smoke detector grid spacing, Table 17.6.3.5.1
+    heat-detector high-ceiling derating (10–30 ft), and solid-beam pocket rules.
+    """
+    if room_length_ft <= 0 or room_width_ft <= 0 or nominal_spacing_ft <= 0 or ceiling_height_ft <= 0 or heat_listed_spacing_ft <= 0:
+        raise ValueError("Room dimensions, nominal spacing, ceiling height, and listed heat spacing must be > 0.")
+
+    cols = max(1, math.ceil(room_length_ft / nominal_spacing_ft))
+    rows = max(1, math.ceil(room_width_ft / nominal_spacing_ft))
+    dx = room_length_ft / cols
+    dy = room_width_ft / rows
+    corner_diag = math.hypot(dx / 2.0, dy / 2.0)
+
+    heat_mult: float | None = None
+    if ceiling_height_ft <= 30.0:
+        heat_mult = 0.34
+        for max_h, mult in NFPA72_HEAT_CEILING_TABLE:
+            if ceiling_height_ft <= max_h:
+                heat_mult = mult
+                break
+
+    beam_ruling: str | None = None
+    if beam_depth_in is not None:
+        if beam_depth_in < 0:
+            raise ValueError("beam_depth_in cannot be negative.")
+        depth_pct = ((beam_depth_in / 12.0) / ceiling_height_ft) * 100.0
+        if depth_pct <= 10.0:
+            beam_ruling = "Smooth ceiling (beam depth <= 10% H): use standard 30-ft nominal smoke spacing"
+        elif beam_spacing_ft is not None and beam_spacing_ft < 0.40 * ceiling_height_ft:
+            beam_ruling = "Mount smoke detectors on BOTTOM of beams (depth > 10% H and spacing < 0.40 H per NFPA 72 §17.7.3.2.4.2)"
+        else:
+            beam_ruling = "Mount smoke detectors INSIDE beam pockets / treat as separate bays (depth > 10% H and spacing >= 0.40 H)"
+
+    return {
+        "smoke_grid_detectors_required": cols * rows,
+        "smoke_grid_layout": f"{cols} x {rows}",
+        "actual_spacing_ft": {"length_axis": _round(dx, 1), "width_axis": _round(dy, 1)},
+        "max_wall_setback_limit_ft": _round(0.5 * nominal_spacing_ft, 1),
+        "max_0_7s_diagonal_limit_ft": _round(0.7 * nominal_spacing_ft, 1),
+        "actual_corner_diagonal_ft": _round(corner_diag, 2),
+        "dead_air_corner_exclusion_in": 4,
+        "heat_table_17_6_3_5_1_multiplier": heat_mult,
+        "heat_adjusted_max_spacing_ft": _round(heat_listed_spacing_ft * heat_mult, 1) if heat_mult is not None else None,
+        "beam_ceiling_ruling": beam_ruling,
+        "code_reference": "NFPA 72 Ch. 17 (Table 17.6.3.5.1 & §17.7.3.2.4.2)",
+    }
+
+
+def asme_boiler_safety_limits(
+    mawp_psig: float,
+    set_pressure_psig: float | None = None,
+) -> dict[str, Any]:
+    """
+    Compute ASME BPVC Section I / IV & MA M.G.L. c. 146 boiler safety-valve and
+    hydrostatic test thresholds from Maximum Allowable Working Pressure (MAWP).
+    """
+    if mawp_psig <= 0:
+        raise ValueError("mawp_psig must be > 0.")
+    sp = mawp_psig if set_pressure_psig is None else set_pressure_psig
+    if sp <= 0:
+        raise ValueError("set_pressure_psig must be > 0.")
+    if sp > mawp_psig:
+        raise ValueError("Primary safety valve set pressure cannot exceed MAWP (ASME Sec. I PG-67).")
+
+    is_high_pressure_steam = mawp_psig > 15.0
+    hydro_test_psig = 1.5 * mawp_psig
+    max_accum_psig = 1.06 * mawp_psig
+    min_blowdown_psi = max(2.0, 0.02 * sp)
+    max_blowdown_psi = max(2.0, 0.04 * sp)
+    return {
+        "mawp_psig": _round(mawp_psig, 2),
+        "set_pressure_psig": _round(sp, 2),
+        "steam_classification": "HIGH_PRESSURE (> 15 psig)" if is_high_pressure_steam else "LOW_PRESSURE (<= 15 psig)",
+        "hydrostatic_test_psig": _round(hydro_test_psig, 2),
+        "max_6pct_accumulation_psig": _round(max_accum_psig, 2),
+        "allowed_blowdown_min_psi": _round(min_blowdown_psi, 2),
+        "allowed_blowdown_max_psi": _round(max_blowdown_psi, 2),
+        "allowed_reseat_min_psig": _round(sp - max_blowdown_psi, 2),
+        "allowed_reseat_max_psig": _round(sp - min_blowdown_psi, 2),
+        "code_reference": "ASME BPVC Sec. I PG-67/PG-72, Sec. IV & MA M.G.L. c. 146",
+    }

@@ -274,3 +274,49 @@ def test_v120_nccco_nicet_stationary():
     tds = boiler_tds_blowdown_rate(steam_lb_hr=20000, makeup_tds_ppm=250, max_boiler_tds_ppm=2500)
     assert tds["cycles_of_concentration"] == 10.0
     assert abs(tds["blowdown_lb_hr"] - 2222.22) < 0.05
+
+
+def test_v130_nfpa72_detector_spacing_and_asme_limits():
+    from python.trade_formulas import (
+        asme_boiler_safety_limits,
+        nfpa72_detector_spacing,
+    )
+
+    # 60x40 smooth ceiling @ 30 ft nominal -> 2x2 = 4 detectors; 20 ft ceiling -> heat mult 0.64 -> 32.0 ft
+    sp = nfpa72_detector_spacing(
+        room_length_ft=60,
+        room_width_ft=40,
+        nominal_spacing_ft=30,
+        ceiling_height_ft=20,
+        heat_listed_spacing_ft=50,
+        beam_depth_in=30,
+        beam_spacing_ft=6,
+    )
+    assert sp["smoke_grid_detectors_required"] == 4
+    assert sp["smoke_grid_layout"] == "2 x 2"
+    assert sp["max_wall_setback_limit_ft"] == 15.0
+    assert sp["max_0_7s_diagonal_limit_ft"] == 21.0
+    assert sp["heat_table_17_6_3_5_1_multiplier"] == 0.64
+    assert sp["heat_adjusted_max_spacing_ft"] == 32.0
+    assert "BOTTOM of beams" in sp["beam_ceiling_ruling"]
+
+    # Ceiling > 30 ft -> Table 17.6.3.5.1 returns None
+    high_ceil = nfpa72_detector_spacing(60, 40, ceiling_height_ft=34)
+    assert high_ceil["heat_table_17_6_3_5_1_multiplier"] is None
+    assert high_ceil["heat_adjusted_max_spacing_ft"] is None
+
+    # ASME Section I / MA M.G.L. c. 146 @ 150 psig MAWP
+    lim = asme_boiler_safety_limits(150.0)
+    assert lim["steam_classification"] == "HIGH_PRESSURE (> 15 psig)"
+    assert lim["hydrostatic_test_psig"] == 225.0
+    assert lim["max_6pct_accumulation_psig"] == 159.0
+    assert lim["allowed_blowdown_min_psi"] == 3.0
+    assert lim["allowed_blowdown_max_psi"] == 6.0
+    assert lim["allowed_reseat_min_psig"] == 144.0
+    assert lim["allowed_reseat_max_psig"] == 147.0
+
+    # Low-pressure < 67 psig minimum 2 psi blowdown floor
+    lp = asme_boiler_safety_limits(15.0)
+    assert lp["steam_classification"] == "LOW_PRESSURE (<= 15 psig)"
+    assert lp["allowed_blowdown_min_psi"] == 2.0
+    assert lp["allowed_blowdown_max_psi"] == 2.0

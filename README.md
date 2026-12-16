@@ -1,5 +1,7 @@
 # SafetyCodePrep U.S. Trade Licensing Engineering Formulas & Official 2026 Authority Index
 
+[![SafetyCodePrep MCP connector](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas/badges/score.svg)](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
+
 > **FTC & Non-Affiliation Disclaimer:** This open-source library and dataset is an **independent educational and engineering reference** maintained by [SafetyCodePrep (`safetycodeprep.com`)](https://safetycodeprep.com). It is **NOT affiliated with, endorsed by, sponsored by, or officially connected to** the New York City Fire Department (FDNY), New Jersey Department of Labor (NJDOL), Minnesota Department of Labor and Industry (MN DLI), Massachusetts Department of Fire Services (MA DFS), ASME, ASHRAE, or the Refrigerating Engineers & Technicians Association (RETA). Always verify current codes, study booklets, and exam fees directly with the issuing authority before applying or operating pressurized equipment.
 
 **Deterministic, zero-hallucination Python & Node ESM engineering formulas (zero external dependencies) plus a verified 2026 `.gov` / RETA authority dataset for U.S. fire safety, stationary boiler, and industrial ammonia refrigeration licensing exams.**
@@ -20,8 +22,13 @@
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
   - [All 15 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
-  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · MIT open formulas, zero paid exam items)
+  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · 7 deterministic tools · zero auth · zero paid exam items)
+  - Glama Connector Listing (Rated **A**): [glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
   - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
+- **All 13 Free Zero-Login Trade Exam Practice Tests Directory:** [https://safetycodeprep.com/exams/](https://safetycodeprep.com/exams/)
+- **New in `v1.3.0` (`2026-12-16`):**
+  - `nfpa72_detector_spacing()` / `nfpa72DetectorSpacing()`: NFPA 72 Ch. 17 smooth-ceiling 30-ft / 0.7S grid sizing, Table 17.6.3.5.1 heat-detector ceiling multipliers (10–30 ft), and §17.7.3.2.4.2 beam-depth/spacing rules.
+  - `asme_boiler_safety_limits()` / `asmeBoilerSafetyLimits()`: ASME BPVC Sec. I/IV & MA M.G.L. c. 146 1.5× hydrostatic test pressure, 6% accumulation limit, and 2%–4% (2 psi min) safety-valve blowdown bands.
 - **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
   - [FDNY F-01 Fire Guard 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=L6fCTCPm3z4)
   - [FDNY S-95 Fire Alarm Supervision 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=x8lbS-5yEXI)

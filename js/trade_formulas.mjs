@@ -731,3 +731,113 @@ export function boilerTdsBlowdownRate(steamLbHr, makeupTdsPpm, maxBoilerTdsPpm) 
     code_reference: "ABMA / ASME Boiler Water Chemistry (S / (C - 1))",
   };
 }
+
+// ---------------------------------------------------------------------------
+// 7. NFPA 72 Ch. 17 Detector Spacing & ASME / MA Boiler Safety Limits (v1.3.0)
+// ---------------------------------------------------------------------------
+
+export const NFPA72_HEAT_CEILING_TABLE = Object.freeze([
+  [10, 1.0],
+  [12, 0.91],
+  [14, 0.84],
+  [16, 0.77],
+  [18, 0.71],
+  [20, 0.64],
+  [22, 0.58],
+  [24, 0.52],
+  [26, 0.46],
+  [28, 0.4],
+  [30, 0.34],
+]);
+
+export function nfpa72DetectorSpacing(
+  roomLengthFt,
+  roomWidthFt,
+  nominalSpacingFt = 30,
+  ceilingHeightFt = 10,
+  heatListedSpacingFt = 50,
+  beamDepthIn = null,
+  beamSpacingFt = null
+) {
+  if (
+    roomLengthFt <= 0 ||
+    roomWidthFt <= 0 ||
+    nominalSpacingFt <= 0 ||
+    ceilingHeightFt <= 0 ||
+    heatListedSpacingFt <= 0
+  ) {
+    throw new RangeError("Room dimensions, spacing, ceiling height, and listed heat spacing must be > 0.");
+  }
+
+  const cols = Math.max(1, Math.ceil(roomLengthFt / nominalSpacingFt));
+  const rows = Math.max(1, Math.ceil(roomWidthFt / nominalSpacingFt));
+  const dx = roomLengthFt / cols;
+  const dy = roomWidthFt / rows;
+  const cornerDiag = Math.hypot(dx / 2, dy / 2);
+
+  let heatMult = null;
+  if (ceilingHeightFt <= 30) {
+    heatMult = 0.34;
+    for (const [maxH, mult] of NFPA72_HEAT_CEILING_TABLE) {
+      if (ceilingHeightFt <= maxH) {
+        heatMult = mult;
+        break;
+      }
+    }
+  }
+
+  let beamRuling = null;
+  if (beamDepthIn !== null && beamDepthIn !== undefined) {
+    if (beamDepthIn < 0) throw new RangeError("beamDepthIn cannot be negative.");
+    const depthPct = ((beamDepthIn / 12) / ceilingHeightFt) * 100;
+    if (depthPct <= 10) {
+      beamRuling = "Smooth ceiling (beam depth <= 10% H): use standard 30-ft nominal smoke spacing";
+    } else if (beamSpacingFt !== null && beamSpacingFt !== undefined && beamSpacingFt < 0.4 * ceilingHeightFt) {
+      beamRuling = "Mount smoke detectors on BOTTOM of beams (depth > 10% H and spacing < 0.40 H per NFPA 72 §17.7.3.2.4.2)";
+    } else {
+      beamRuling = "Mount smoke detectors INSIDE beam pockets / treat as separate bays (depth > 10% H and spacing >= 0.40 H)";
+    }
+  }
+
+  return {
+    smoke_grid_detectors_required: cols * rows,
+    smoke_grid_layout: `${cols} x ${rows}`,
+    actual_spacing_ft: { length_axis: round(dx, 1), width_axis: round(dy, 1) },
+    max_wall_setback_limit_ft: round(0.5 * nominalSpacingFt, 1),
+    max_0_7s_diagonal_limit_ft: round(0.7 * nominalSpacingFt, 1),
+    actual_corner_diagonal_ft: round(cornerDiag, 2),
+    dead_air_corner_exclusion_in: 4,
+    heat_table_17_6_3_5_1_multiplier: heatMult,
+    heat_adjusted_max_spacing_ft: heatMult !== null ? round(heatListedSpacingFt * heatMult, 1) : null,
+    beam_ceiling_ruling: beamRuling,
+    code_reference: "NFPA 72 Ch. 17 (Table 17.6.3.5.1 & §17.7.3.2.4.2)",
+  };
+}
+
+export function asmeBoilerSafetyLimits(mawpPsig, setPressurePsig = null) {
+  if (mawpPsig <= 0) throw new RangeError("mawpPsig must be > 0.");
+  const sp = setPressurePsig === null || setPressurePsig === undefined ? mawpPsig : setPressurePsig;
+  if (sp <= 0) throw new RangeError("setPressurePsig must be > 0.");
+  if (sp > mawpPsig) {
+    throw new RangeError("Primary safety valve set pressure cannot exceed MAWP (ASME Sec. I PG-67).");
+  }
+
+  const isHighPressureSteam = mawpPsig > 15;
+  const hydroTestPsig = 1.5 * mawpPsig;
+  const maxAccumPsig = 1.06 * mawpPsig;
+  const minBlowdownPsi = Math.max(2.0, 0.02 * sp);
+  const maxBlowdownPsi = Math.max(2.0, 0.04 * sp);
+
+  return {
+    mawp_psig: round(mawpPsig, 2),
+    set_pressure_psig: round(sp, 2),
+    steam_classification: isHighPressureSteam ? "HIGH_PRESSURE (> 15 psig)" : "LOW_PRESSURE (<= 15 psig)",
+    hydrostatic_test_psig: round(hydroTestPsig, 2),
+    max_6pct_accumulation_psig: round(maxAccumPsig, 2),
+    allowed_blowdown_min_psi: round(minBlowdownPsi, 2),
+    allowed_blowdown_max_psi: round(maxBlowdownPsi, 2),
+    allowed_reseat_min_psig: round(sp - maxBlowdownPsi, 2),
+    allowed_reseat_max_psig: round(sp - minBlowdownPsi, 2),
+    code_reference: "ASME BPVC Sec. I PG-67/PG-72, Sec. IV & MA M.G.L. c. 146",
+  };
+}

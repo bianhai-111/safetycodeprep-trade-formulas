@@ -218,3 +218,33 @@ describe("v1.2.0 NCCCO, NICET & Stationary Engineer formulas", () => {
   assert.ok(Math.abs(tds.blowdown_lb_hr - 2222.22) < 0.05);
 });
 });
+
+
+describe("v1.3.0 NFPA 72 Ch. 17 detector spacing & ASME/MA boiler safety limits", () => {
+  it("matches Python parity for NFPA 72 Table 17.6.3.5.1, beam rules & ASME limits", async () => {
+    const m = await import("../js/trade_formulas.mjs");
+    const sp = m.nfpa72DetectorSpacing(60, 40, 30, 20, 50, 30, 6);
+    assert.equal(sp.smoke_grid_detectors_required, 4);
+    assert.equal(sp.smoke_grid_layout, "2 x 2");
+    assert.equal(sp.max_wall_setback_limit_ft, 15);
+    assert.equal(sp.max_0_7s_diagonal_limit_ft, 21);
+    assert.equal(sp.heat_table_17_6_3_5_1_multiplier, 0.64);
+    assert.equal(sp.heat_adjusted_max_spacing_ft, 32);
+    assert.ok(sp.beam_ceiling_ruling.includes("BOTTOM of beams"));
+
+    const high = m.nfpa72DetectorSpacing(60, 40, 30, 34, 50);
+    assert.equal(high.heat_table_17_6_3_5_1_multiplier, null);
+
+    const lim = m.asmeBoilerSafetyLimits(150);
+    assert.equal(lim.steam_classification, "HIGH_PRESSURE (> 15 psig)");
+    assert.equal(lim.hydrostatic_test_psig, 225);
+    assert.equal(lim.max_6pct_accumulation_psig, 159);
+    assert.equal(lim.allowed_blowdown_min_psi, 3);
+    assert.equal(lim.allowed_blowdown_max_psi, 6);
+
+    const lp = m.asmeBoilerSafetyLimits(15);
+    assert.equal(lp.steam_classification, "LOW_PRESSURE (<= 15 psig)");
+    assert.equal(lp.allowed_blowdown_min_psi, 2);
+    assert.equal(lp.allowed_blowdown_max_psi, 2);
+  });
+});
