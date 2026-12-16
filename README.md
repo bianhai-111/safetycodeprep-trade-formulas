@@ -16,8 +16,9 @@
   - [OSHA & ASME B30.5 Crane Hand Signals Visual Decoder & Quiz (NCCCO Signalperson)](https://safetycodeprep.com/tools/nccco-crane-hand-signals-quiz/)
   - [NICET NFPA 72 Battery Sizing (24h+5/15m ×1.20) & 2-Wire NAC Voltage Drop Calculator](https://safetycodeprep.com/tools/nicet-nfpa72-battery-voltage-drop-calculator/)
   - [NFPA 72 Smoke & Heat Detector Spacing & Table 17.6.3.5.1 Ceiling Height Calculator](https://safetycodeprep.com/tools/nfpa-72-smoke-detector-spacing-calculator/)
+  - [Massachusetts 2nd Class Fireman Oral Board Simulator (M.G.L. c. 146 & 522 CMR)](https://safetycodeprep.com/tools/ma-2nd-class-fireman-oral-board-drill/)
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
-  - [All 14 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
+  - [All 15 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
   - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · MIT open formulas, zero paid exam items)
   - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
@@ -31,6 +32,7 @@
   - [RETA CARO Ammonia Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5A4YkMEvDi4)
   - [RETA CIRO Industrial Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=nkee_BSfj68)
   - [NCCCO Mobile Crane Core & TLL Load Charts 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=wiLdX1ezwAA)
+  - [NICET Fire Alarm Systems Level 1 & 2 (NFPA 72 / NEC 760) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5oHuCUogxfg)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
