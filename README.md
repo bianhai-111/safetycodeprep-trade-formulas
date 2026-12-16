@@ -22,10 +22,11 @@
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
   - [All 15 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
-  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · 7 deterministic tools · zero auth · zero paid exam items)
+  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · **8 deterministic tools** incl. NFPA 25 Main Drain/Fire Pump/ITM & NYC Local Law 58 S-12 FDC · zero auth · zero paid exam items)
   - Glama Connector Listing (Rated **A**): [glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
   - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
-- **All 13 Free Zero-Login Trade Exam Practice Tests Directory:** [https://safetycodeprep.com/exams/](https://safetycodeprep.com/exams/)
+- **All 17 Free Zero-Login Trade Exam Practice Tests Directory:** [https://safetycodeprep.com/exams/](https://safetycodeprep.com/exams/)
+  - **New 2026 Credentials Added:** [FDNY F-02 Fire Guard for Shelters](https://safetycodeprep.com/exams/fdny-f02/) · [FDNY S-12 Citywide Sprinkler](https://safetycodeprep.com/exams/fdny-s12/) · [FDNY FLSD (F-89 / T-89 Fire N-85 + Non-Fire EAP Z-89)](https://safetycodeprep.com/exams/fdny-flsd/) · [NICET Water-Based ITWBS L1–2 (NFPA 25)](https://safetycodeprep.com/exams/nicet-water-based/)
 - **New in `v1.3.0` (`2026-12-16`):**
   - `nfpa72_detector_spacing()` / `nfpa72DetectorSpacing()`: NFPA 72 Ch. 17 smooth-ceiling 30-ft / 0.7S grid sizing, Table 17.6.3.5.1 heat-detector ceiling multipliers (10–30 ft), and §17.7.3.2.4.2 beam-depth/spacing rules.
   - `asme_boiler_safety_limits()` / `asmeBoilerSafetyLimits()`: ASME BPVC Sec. I/IV & MA M.G.L. c. 146 1.5× hydrostatic test pressure, 6% accumulation limit, and 2%–4% (2 psi min) safety-valve blowdown bands.
