@@ -20,7 +20,8 @@
   - [NFPA 72 Smoke & Heat Detector Spacing & Table 17.6.3.5.1 Ceiling Height Calculator](https://safetycodeprep.com/tools/nfpa-72-smoke-detector-spacing-calculator/)
   - [Massachusetts 2nd Class Fireman Oral Board Simulator (M.G.L. c. 146 & 522 CMR)](https://safetycodeprep.com/tools/ma-2nd-class-fireman-oral-board-drill/)
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
-  - [All 15 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
+  - [NFPA 25 ITM Frequency, Fire Pump Curve (≤140% / ≥65%), Main Drain (>10%) & FDNY S-12 FDC Calculator](https://safetycodeprep.com/tools/nfpa-25-itm-frequency-fire-pump-calculator/)
+  - [All 16 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
   - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · **8 deterministic tools** incl. NFPA 25 Main Drain/Fire Pump/ITM & NYC Local Law 58 S-12 FDC · zero auth · zero paid exam items)
   - Glama Connector Listing (Rated **A**): [glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
@@ -41,6 +42,7 @@
   - [RETA CIRO Industrial Refrigeration 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=nkee_BSfj68)
   - [NCCCO Mobile Crane Core & TLL Load Charts 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=wiLdX1ezwAA)
   - [NICET Fire Alarm Systems Level 1 & 2 (NFPA 72 / NEC 760) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5oHuCUogxfg)
+  - [US Stationary Engineer & NIULPE Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=7Ewbvb3DbSA)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
@@ -177,7 +179,7 @@ node --test
 
 ## Live MCP Server for AI Agents (`https://safetycodeprep.com/mcp`)
 
-AI agents (Claude Desktop, Cursor, ChatGPT MCP clients, or custom scripts) can invoke all 6 deterministic trade-code formula modules directly over **MCP Streamable HTTP (JSON-RPC 2.0)** with zero API key:
+AI agents (Claude Desktop, Cursor, ChatGPT MCP clients, or custom scripts) can invoke all 8 deterministic trade-code formula modules directly over **MCP Streamable HTTP (JSON-RPC 2.0)** with zero API key:
 
 ```bash
 # 1. Discover available engineering tools
@@ -196,6 +198,7 @@ curl -s -X POST https://safetycodeprep.com/mcp \
 - **NCCCO Load Chart, Sling Tension L/H & OSHA 1926.1408:** [gist.github.com/bianhai-111/012a67c0ab342f01ad3113b451ab32aa](https://gist.github.com/bianhai-111/012a67c0ab342f01ad3113b451ab32aa)
 - **NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop:** [gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1](https://gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1)
 - **US Stationary Engineer FE (970.3), TDS Blowdown & Pump NPSH:** [gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba](https://gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba)
+- **NFPA 25 Fire Pump Curve, Pitot Flow, Main Drain (>10%) & FDNY S-12 FDC:** [gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409](https://gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409)
 
 ---
 
