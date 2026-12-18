@@ -43,6 +43,7 @@
   - [NCCCO Mobile Crane Core & TLL Load Charts 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=wiLdX1ezwAA)
   - [NICET Fire Alarm Systems Level 1 & 2 (NFPA 72 / NEC 760) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5oHuCUogxfg)
   - [US Stationary Engineer & NIULPE Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=7Ewbvb3DbSA)
+  - [NCCCO Rigger Level 1 & 2 (ASME B30.9 Rigging & Sling Angles) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=r_wNdO8tKww)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
