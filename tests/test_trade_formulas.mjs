@@ -248,3 +248,49 @@ describe("v1.3.0 NFPA 72 Ch. 17 detector spacing & ASME/MA boiler safety limits"
     assert.equal(lp.allowed_blowdown_max_psi, 2);
   });
 });
+
+describe("v1.4.0 NFPA 25/S-12, US Trade Career License Finder & FDNY S-13/F-03/F-07", () => {
+  it("matches Python parity for all 3 new deterministic rule engines", async () => {
+    const m = await import("../js/trade_formulas.mjs");
+    const n25 = m.nfpa25SprinklerPumpAndS12Fdc({
+      baseline_residual_psi: 100,
+      current_residual_psi: 88,
+      pump_rated_psi: 100,
+      pump_churn_psi: 138,
+      pump_150_flow_psi: 68,
+      fdc_color: "yellow",
+      itm_component: "dry_pipe_trip",
+    });
+    assert.equal(n25.main_drain_check.exceeds_10pct_investigation_threshold, true);
+    assert.equal(n25.main_drain_check.drop_pct, 12);
+    assert.equal(n25.fire_pump_curve_check.churn_compliant, true);
+    assert.equal(n25.fire_pump_curve_check.flow_150_compliant, true);
+    assert.ok(n25.nyc_local_law_58_fdc.includes("Combination"));
+    assert.ok(n25.nfpa25_itm_reference.test.includes("60-sec"));
+
+    const roles = m.usTradeCareerLicenseFinder("NYC building superintendent", "NYC");
+    assert.ok(roles.total_matches >= 1);
+    const firstCreds = roles.matched_profiles[0].required_credentials.join(" ");
+    assert.ok(firstCreds.includes("FDNY S-12"));
+    assert.ok(firstCreds.includes("FDNY S-13"));
+    assert.ok(firstCreds.includes("FDNY S-95"));
+
+    const fdny = m.fdnyS13F03F07CodeChecker({
+      building_height_ft: 350,
+      pressure_tank_psig: 65,
+      gravity_tank_temp_f: 38,
+      is_combined_sprinkler_standpipe: true,
+      is_indoor_assembly: true,
+      occupant_count: 120,
+      drill_occupancy_type: "hospital_i2",
+      annual_fep_sessions: 3,
+    });
+    assert.ok(fdny.s13_standpipe_check.required_standpipe_cof.includes("S-14"));
+    assert.equal(fdny.s13_standpipe_check.pressure_tank_compliant, false);
+    assert.equal(fdny.s13_standpipe_check.gravity_tank_freeze_violation, true);
+    assert.ok(fdny.s13_standpipe_check.repair_authority.includes("MFSPC"));
+    assert.ok(fdny.f03_f04_assembly_check.required_assembly_cof.includes("F-03 required"));
+    assert.ok(fdny.f07_w07_drill_check.drill_schedule_rule.includes("Day 3"));
+    assert.equal(fdny.f07_w07_drill_check.max_computerized_fep_sessions, 1);
+  });
+});

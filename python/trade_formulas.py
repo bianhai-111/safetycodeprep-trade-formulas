@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -973,4 +974,382 @@ def asme_boiler_safety_limits(
         "allowed_reseat_min_psig": _round(sp - max_blowdown_psi, 2),
         "allowed_reseat_max_psig": _round(sp - min_blowdown_psi, 2),
         "code_reference": "ASME BPVC Sec. I PG-67/PG-72, Sec. IV & MA M.G.L. c. 146",
+    }
+
+
+def nfpa25_sprinkler_pump_and_s12_fdc(
+    baseline_residual_psi: float | None = None,
+    current_residual_psi: float | None = None,
+    pump_rated_psi: float | None = None,
+    pump_churn_psi: float | None = None,
+    pump_150_flow_psi: float | None = None,
+    fdc_color: str | None = None,
+    itm_component: str | None = None,
+) -> dict[str, Any]:
+    """
+    Verify NFPA 25 main drain 10% pressure-drop thresholds, NFPA 20/25 centrifugal
+    fire pump churn (<=140%) & 150% flow (>=65%) limits, NYC Local Law 58 FDC cap
+    color codes (FDNY S-12), and NFPA 25 ITM intervals (NICET Water-Based ITWBS).
+    """
+    main_drain: dict[str, Any] | None = None
+    if baseline_residual_psi is not None and current_residual_psi is not None and baseline_residual_psi > 0:
+        drop_psi = baseline_residual_psi - current_residual_psi
+        drop_pct = (drop_psi / baseline_residual_psi) * 100.0
+        exceeds = drop_pct > 10.0
+        main_drain = {
+            "baseline_residual_psi": baseline_residual_psi,
+            "current_residual_psi": current_residual_psi,
+            "drop_psi": _round(drop_psi, 2),
+            "drop_pct": _round(drop_pct, 2),
+            "exceeds_10pct_investigation_threshold": exceeds,
+            "ruling": (
+                "FAIL (>10% drop per NFPA 25 §13.2.5): investigate partially closed valve or water-supply obstruction."
+                if exceeds
+                else "PASS (<=10% residual pressure drop vs. baseline)."
+            ),
+        }
+
+    fire_pump: dict[str, Any] | None = None
+    if pump_rated_psi is not None and pump_rated_psi > 0:
+        max_churn = _round(pump_rated_psi * 1.4, 2)
+        min_150 = _round(pump_rated_psi * 0.65, 2)
+        fire_pump = {
+            "rated_psi": pump_rated_psi,
+            "max_allowed_churn_140pct_psi": max_churn,
+            "min_allowed_150flow_65pct_psi": min_150,
+            "churn_compliant": (pump_churn_psi <= max_churn) if pump_churn_psi is not None else None,
+            "flow_150_compliant": (pump_150_flow_psi >= min_150) if pump_150_flow_psi is not None else None,
+            "code_reference": "NFPA 20 / NFPA 25 Ch. 8 Centrifugal Fire Pump Performance Curve",
+        }
+
+    fdc_map = {
+        "green": "NYC Local Law 58 GREEN FDC cap/handle: Automatic Sprinkler System",
+        "red": "NYC Local Law 58 RED FDC cap/handle: Standpipe System",
+        "yellow": "NYC Local Law 58 YELLOW FDC cap/handle: Combination Standpipe & Sprinkler System",
+        "silver": "NYC Local Law 58 SILVER/ALUMINUM FDC cap/handle: Non-Automatic / Dry Sprinkler System",
+    }
+    fdc_ruling = None
+    if fdc_color is not None and str(fdc_color).strip():
+        key = str(fdc_color).strip().lower()
+        fdc_ruling = fdc_map.get(key, "Unknown color — valid NYC Local Law 58 colors: green, red, yellow, silver")
+
+    itm_map = {
+        "control_valves": {"inspect": "Weekly (sealed) / Monthly (locked or electrically supervised)", "test": "Annual full-cycle operate & lubricate", "code": "NFPA 25 Table 13.1.1.2"},
+        "waterflow_alarm": {"inspect": "Quarterly (physical damage)", "test": "Quarterly (mechanical/vane) or Semiannual (vane/pressure switch per edition)", "code": "NFPA 25 Table 5.1.1.2"},
+        "main_drain": {"inspect": "Verify valve closed & sealed after drain", "test": "Annual (Quarterly if sole supply is via backflow/PRV)", "code": "NFPA 25 §13.2.5"},
+        "dry_pipe_trip": {"inspect": "Weekly/Monthly air & priming water", "test": "Annual partial trip; 3-Year full-flow trip (60-sec water delivery limit)", "code": "NFPA 25 §13.4.5.2"},
+        "internal_pipe": {"inspect": "5-Year internal obstruction assessment & flushing check", "test": "Full obstruction investigation if tuberculation/MIC found", "code": "NFPA 25 Ch. 14"},
+        "gauges": {"inspect": "Weekly (dry/preaction) / Monthly (wet)", "test": "Replace or calibrate every 5 years (+/-3% full scale)", "code": "NFPA 25 §5.3.2"},
+        "standpipe_hydro": {"inspect": "Annual hose connections & cabinet check", "test": "5-Year hydrostatic test (200 psi or 50 psi above max) & flow test", "code": "NFPA 25 Ch. 6"},
+    }
+    if itm_component is not None and str(itm_component).strip():
+        itm_result: Any = itm_map.get(str(itm_component).strip().lower())
+    else:
+        itm_result = itm_map
+
+    return {
+        "main_drain_check": main_drain,
+        "fire_pump_curve_check": fire_pump,
+        "nyc_local_law_58_fdc": fdc_ruling,
+        "nfpa25_itm_reference": itm_result,
+        "interactive_calculator": "https://safetycodeprep.com/tools/nfpa-25-itm-frequency-fire-pump-calculator/",
+        "related_practice_exams": [
+            "https://safetycodeprep.com/exams/nicet-water-based/",
+            "https://safetycodeprep.com/exams/fdny-s12/",
+            "https://safetycodeprep.com/exams/fdny-s13/",
+        ],
+    }
+
+
+def us_trade_career_license_finder(
+    job_role_or_scenario: str,
+    jurisdiction: str | None = None,
+) -> dict[str, Any]:
+    """
+    Map a U.S. blue-collar job role or work scenario to required licensing exams,
+    BLS SOC code, official fees, free browser calculators, and direct practice URLs.
+    """
+    site = "https://safetycodeprep.com"
+    query = str(job_role_or_scenario or "").strip().lower()
+    jur = str(jurisdiction or "").strip().upper()
+    profiles = [
+        {
+            "job_role": "NYC Building Superintendent / Stationary Building Engineer",
+            "bls_soc": "49-9071 / 47-2152",
+            "jurisdiction": "NYC",
+            "keywords": ["superintendent", "super", "building engineer", "standpipe", "sprinkler", "s-12", "s-13", "s-95", "nyc building", "maintenance manager"],
+            "required_credentials": ["FDNY S-12 (Citywide Sprinkler)", "FDNY S-13 (Citywide Standpipe <=300 ft; S-14 >300 ft)", "FDNY S-95 (Fire Alarm Panel Supervision)"],
+            "exam_specs": "S-12: 75Q/135m (70%) · S-13: 75Q/135m (70%) · S-95: 35Q/53m (70%) at 9 MetroTech Center",
+            "official_fee": "$25 exam / $15 3-yr renewal per COF (paid to NYC FDNY)",
+            "practice_urls": [f"{site}/exams/fdny-s12/", f"{site}/exams/fdny-s13/", f"{site}/exams/fdny-s95/"],
+            "free_tool_urls": [f"{site}/tools/nfpa-25-itm-frequency-fire-pump-calculator/", f"{site}/tools/fdny-facp-signal-decoder/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "NYC Theater, Nightclub, Concert Venue & Event Safety Personnel",
+            "bls_soc": "39-3031 / 33-9032",
+            "jurisdiction": "NYC",
+            "keywords": ["theater", "theatre", "nightclub", "venue", "concert", "event", "festival", "crowd", "museum", "arena", "stadium", "assembly", "f-03", "f-04", "f03", "f04", "bar", "club"],
+            "required_credentials": ["FDNY F-03 (Indoor Place of Assembly >=75 persons, incl. theaters)", "FDNY F-04 (Temporary / Outdoor Place of Assembly >=200 persons, citywide)"],
+            "exam_specs": "F-03: 25Q/38m (70%) · F-04: 20Q/30m (70%); passing F-03 lets you add F-04 for +$25 with no retest",
+            "official_fee": "$25 exam (+$25 to add F-04 after F-03) / $15 3-yr renewal",
+            "practice_urls": [f"{site}/exams/fdny-f03-f04/"],
+            "free_tool_urls": [f"{site}/tools/fdny-cof-quick-checker/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "NYC School, Commercial Office, Hospital, Hotel & Factory Drill Conductor",
+            "bls_soc": "11-9199 / 29-9011",
+            "jurisdiction": "NYC",
+            "keywords": ["drill", "school", "office", "hospital", "nursing", "hotel", "factory", "conductor", "coordinator", "f-07", "w-07", "f07", "w07", "emergency drill"],
+            "required_credentials": ["FDNY F-07 (premises-related) or W-07 (citywide) Fire & Non-Fire Emergency Drill Conductor (non-FLSD/F-80 buildings)"],
+            "exam_specs": "40Q/61m (70%, 28/40); Appendix E Tables 4.1/4.2 provided; NO AIP; NO same-day retake",
+            "official_fee": "$25 exam (+2% card fee) / $15 3-yr renewal",
+            "practice_urls": [f"{site}/exams/fdny-f07-w07/"],
+            "free_tool_urls": [f"{site}/tools/fdny-cof-quick-checker/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "NYC Homeless Shelter Fire Guard",
+            "bls_soc": "33-9032",
+            "jurisdiction": "NYC",
+            "keywords": ["shelter", "homeless", "transitional", "f-02", "f02", "overnight", "e-bike", "lithium"],
+            "required_credentials": ["FDNY F-02 Fire Guard for Shelters"],
+            "exam_specs": "25Q/38m (70%, 18/25) closed-book CBT at 9 MetroTech Center",
+            "official_fee": "$25 exam / $15 3-yr renewal",
+            "practice_urls": [f"{site}/exams/fdny-f02/"],
+            "free_tool_urls": [f"{site}/tools/fdny-50000-sqft-fire-guard-calculator/", f"{site}/tools/fdny-cof-quick-checker/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "NYC High-Rise Fire & Life Safety Director (FLSD)",
+            "bls_soc": "11-9199 / 33-1021",
+            "jurisdiction": "NYC",
+            "keywords": ["flsd", "high-rise", "high rise", "fire safety director", "life safety director", "eap", "f-89", "t-89", "n-85", "z-89", "tower", "manhattan hotel"],
+            "required_credentials": ["FDNY FLSD F-89 / T-89 (31-hr course + N-85 Fire + Z-89 Non-Fire EAP + On-Site Practical)"],
+            "exam_specs": "N-85: 120Q/186m (70%) + Z-89: 55Q/83m (70%); online appointment required (no walk-in); 9-9-1 COC window",
+            "official_fee": "$25 per CBT + $750 F-89 / $445 T-89 on-site practical + $25 card",
+            "practice_urls": [f"{site}/exams/fdny-flsd/"],
+            "free_tool_urls": [f"{site}/tools/fdny-facp-signal-decoder/", f"{site}/tools/fdny-cof-quick-checker/"],
+            "safetycodeprep_pricing": "$49.00 one-time lifetime buyout (FDNY FLSD track)",
+        },
+        {
+            "job_role": "NYC Welder, Roofer, Plumber & Hot Work Fire Watch",
+            "bls_soc": "51-4121 / 47-2181",
+            "jurisdiction": "NYC",
+            "keywords": ["welder", "welding", "torch", "hot work", "roofer", "roofing", "plumber", "brazing", "solder", "f-60", "g-60", "f60", "g60", "acetylene"],
+            "required_credentials": ["FDNY F-60 Fire Guard for Torch Operations", "FDNY G-60 Torch Use of Flammable Gases (for operator)"],
+            "exam_specs": "F-60: 25Q/38m (70%) · G-60: 35Q/53m (70%) closed-book CBT at 9 MetroTech Center",
+            "official_fee": "$25 exam / $15 3-yr renewal per COF",
+            "practice_urls": [f"{site}/exams/fdny-f60-g60/"],
+            "free_tool_urls": [f"{site}/tools/fdny-hot-work-clearance-checker/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "NYC Impairment Fire Guard & Building Security Fire Watch",
+            "bls_soc": "33-9032",
+            "jurisdiction": "NYC",
+            "keywords": ["fire guard", "fire watch", "impairment", "f-01", "f01", "concierge", "security", "porter", "lobby", "outage"],
+            "required_credentials": ["FDNY F-01 Citywide Fire Guard for Impairment", "FDNY S-95 Supervision of Fire Alarm Systems (if monitoring FACP)"],
+            "exam_specs": "F-01: 20Q/30m (70%) · S-95: 35Q/53m (70%)",
+            "official_fee": "$25 exam / $15 3-yr renewal per COF",
+            "practice_urls": [f"{site}/exams/fdny-f01/", f"{site}/exams/fdny-s95/"],
+            "free_tool_urls": [f"{site}/tools/fdny-50000-sqft-fire-guard-calculator/", f"{site}/tools/fdny-facp-signal-decoder/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout unlocks all 9 FDNY COF tracks",
+        },
+        {
+            "job_role": "Commercial Fire Sprinkler Inspector (NFPA 25 ITM)",
+            "bls_soc": "47-2152 / 49-9099",
+            "jurisdiction": "US",
+            "keywords": ["sprinkler inspector", "water-based", "water based", "nfpa 25", "itwbs", "fire pump", "backflow", "main drain", "nicet water", "itm"],
+            "required_credentials": ["NICET Inspection & Testing of Water-Based Systems (ITWBS) Level I & II (excludes NFPA 13 Layout)"],
+            "exam_specs": "L1: 115Q/125m · L2: 168Q/185m (500+ scaled score, Pearson VUE open-book)",
+            "official_fee": "$235 (L1) / $325 (L2) paid to NICET (eff. Aug 1, 2026)",
+            "practice_urls": [f"{site}/exams/nicet-water-based/"],
+            "free_tool_urls": [f"{site}/tools/nfpa-25-itm-frequency-fire-pump-calculator/"],
+            "safetycodeprep_pricing": "$59.00 one-time lifetime buyout (NICET Fire Protection track)",
+        },
+        {
+            "job_role": "Fire Alarm Systems Technician & Low-Voltage Installer (NFPA 72)",
+            "bls_soc": "49-2098",
+            "jurisdiction": "US",
+            "keywords": ["fire alarm", "alarm technician", "low voltage", "nfpa 72", "nec 760", "nicet fire", "fas", "facp installer", "smoke detector"],
+            "required_credentials": ["NICET Fire Alarm Systems (FAS) Level I & II"],
+            "exam_specs": "Open-book Pearson VUE CBT (NFPA 72, NEC Art. 760, IBC); battery & NAC voltage drop math",
+            "official_fee": "Paid directly to NICET (level-tiered)",
+            "practice_urls": [f"{site}/exams/nicet-fire-alarm/"],
+            "free_tool_urls": [f"{site}/tools/nicet-nfpa72-battery-voltage-drop-calculator/", f"{site}/tools/nfpa-72-smoke-detector-spacing-calculator/"],
+            "safetycodeprep_pricing": "$59.00 one-time lifetime buyout (NICET Fire Protection track)",
+        },
+        {
+            "job_role": "Boiler Operator, Custodian Engineer & Stationary Operating Engineer",
+            "bls_soc": "51-8021",
+            "jurisdiction": "NJ / MN / MA / US",
+            "keywords": ["boiler", "custodian", "black seal", "stationary engineer", "fireman", "niulpe", "steam", "power plant", "nj", "minnesota", "mn", "massachusetts", "ma", "blowdown"],
+            "required_credentials": ["NJ Black Seal (Low Pressure)", "MN Special / 2nd Class (2-C)", "MA 2nd Class Fireman (Written + Oral)", "US Stationary Engineer / NIULPE"],
+            "exam_specs": "NJ: ~50Q (65%) · MN: 50Q (70%) · MA: 50Q + Oral Board (70%) · Stationary: ASME/TDS/FE math",
+            "official_fee": "NJ $200 · MN $50 · MA $100 Form BPV-010 (state agencies)",
+            "practice_urls": [f"{site}/exams/nj-black-seal/", f"{site}/exams/stationary-engineer/", f"{site}/exams/ma-fireman-boiler/", f"{site}/exams/mn-boiler-license/"],
+            "free_tool_urls": [f"{site}/tools/boiler-efficiency-blowdown-cycles-calculator/", f"{site}/tools/asme-boiler-blowdown-simulator/", f"{site}/tools/ma-2nd-class-fireman-oral-board-drill/"],
+            "safetycodeprep_pricing": "$29.90 one-time lifetime buyout (Boiler & Plant Ops track)",
+        },
+        {
+            "job_role": "Mobile Crane Operator (TLL / TSS / LBC)",
+            "bls_soc": "53-7021",
+            "jurisdiction": "US",
+            "keywords": ["crane operator", "mobile crane", "nccco", "cco", "tll", "tss", "lbc", "load chart", "heavy equipment"],
+            "required_credentials": ["NCCCO Mobile Crane Operator (Core + TLL / TSS Specialty)"],
+            "exam_specs": "Core 90Q + Specialty 26Q load charts (70% pass, closed-book CBT)",
+            "official_fee": "Paid directly to NCCCO (exam + practical)",
+            "practice_urls": [f"{site}/exams/nccco-mobile-crane/"],
+            "free_tool_urls": [f"{site}/tools/crane-load-chart-sling-tension-calculator/"],
+            "safetycodeprep_pricing": "$59.00 one-time lifetime buyout (NCCCO Crane & Rigging track)",
+        },
+        {
+            "job_role": "Commercial Crane Rigger & Qualified Signalperson",
+            "bls_soc": "49-9096 / 47-2061",
+            "jurisdiction": "US",
+            "keywords": ["rigger", "rigging", "signalperson", "signalman", "flagman", "spotter", "sling", "hand signal", "steel", "ammonia", "refrigeration", "r-717", "caro", "ciro"],
+            "required_credentials": ["NCCCO Rigger Level I / II", "NCCCO Qualified Signalperson", "Archived Specialty: RETA CARO / CIRO (R-717 ammonia)"],
+            "exam_specs": "Rigger L1 60Q / L2 50Q · Signalperson 60Q/60m · RETA CARO 110Q / CIRO 135Q",
+            "official_fee": "Paid directly to NCCCO or RETA",
+            "practice_urls": [f"{site}/exams/nccco-rigger/", f"{site}/exams/nccco-signalperson/", f"{site}/exams/reta-caro/", f"{site}/exams/reta-ciro/"],
+            "free_tool_urls": [f"{site}/tools/nccco-crane-hand-signals-quiz/", f"{site}/tools/crane-load-chart-sling-tension-calculator/", f"{site}/tools/ammonia-r717-pt-superheat-calculator/"],
+            "safetycodeprep_pricing": "$59.00 NCCCO track · $49.00 archived RETA Ammonia track (one-time lifetime)",
+        },
+    ]
+
+    stop = {"nyc", "usa", "the", "for", "and", "job", "role", "exam", "license", "test"}
+    tokens = [t for t in re.split(r"[^a-z0-9-]+", query) if len(t) >= 2 and t not in stop]
+    matched: list[dict[str, Any]] = []
+    for p in profiles:
+        if jur and jur != "ALL":
+            j_match = jur in p["jurisdiction"].upper() or (jur == "US" and "US" in p["jurisdiction"])
+            if not j_match and (not query or jur != "US"):
+                continue
+        if not query:
+            matched.append({k: v for k, v in p.items() if k != "keywords"})
+            continue
+        haystack = f"{p['job_role']} {' '.join(p['required_credentials'])} {' '.join(p['keywords'])}".lower()
+        if any(kw in query for kw in p["keywords"]) or any(t in haystack for t in tokens):
+            matched.append({k: v for k, v in p.items() if k != "keywords"})
+
+    return {
+        "query": job_role_or_scenario,
+        "jurisdiction_filter": jur or None,
+        "total_matches": len(matched),
+        "matched_profiles": matched,
+        "fallback_guidance": (
+            "No exact role matched. Browse all 20 US trade licensing exams and 16 free calculators at /exams/."
+            if not matched
+            else None
+        ),
+        "directory_url": f"{site}/exams/",
+        "disclaimer": "Independent publisher reference; verify official employer/AHJ licensing mandates directly with NYC FDNY, NICET, NCCCO, NJ DOL, MN DLI, MA DFS, or RETA.",
+    }
+
+
+def fdny_s13_f03_f07_code_checker(
+    building_height_ft: float | None = None,
+    pressure_tank_psig: float | None = None,
+    gravity_tank_temp_f: float | None = None,
+    is_combined_sprinkler_standpipe: bool | None = None,
+    is_indoor_assembly: bool | None = None,
+    occupant_count: int | None = None,
+    includes_theater_stage: bool = False,
+    drill_occupancy_type: str | None = None,
+    is_citywide_drill_conductor: bool | None = None,
+    annual_fep_sessions: int | None = None,
+) -> dict[str, Any]:
+    """
+    Deterministic NYC Fire Code rules checker for FDNY S-13 Standpipe,
+    F-03/F-04 Place of Assembly, and F-07/W-07 Emergency Drill Conductor.
+    """
+    site = "https://safetycodeprep.com"
+    s13_standpipe: dict[str, Any] | None = None
+    if any(v is not None for v in (building_height_ft, pressure_tank_psig, gravity_tank_temp_f, is_combined_sprinkler_standpipe)):
+        req_cof = (
+            "S-14 (premises-related multi-zone standpipe >300 ft)"
+            if building_height_ft is not None and building_height_ft > 300
+            else "S-13 (citywide non-multi-zone standpipe <=300 ft · 75Q/135m/70%)"
+        )
+        s13_standpipe = {
+            "required_standpipe_cof": req_cof,
+            "building_height_ft": building_height_ft,
+            "pressure_tank_psig": pressure_tank_psig,
+            "pressure_tank_compliant": (pressure_tank_psig >= 75) if pressure_tank_psig is not None else None,
+            "pressure_tank_rule": "2/3 water / 1/3 air at >=75 psig (restore within <=3 hrs if depleted)",
+            "gravity_tank_temp_f": gravity_tank_temp_f,
+            "gravity_tank_freeze_violation": (gravity_tank_temp_f < 40) if gravity_tank_temp_f is not None else None,
+            "gravity_tank_rule": "Maintain water temperature >=40°F to prevent freezing",
+            "roof_manifold_rule": "3-way manifold with three 2-1/2 in. capped valves, 18-60 in. above roof",
+            "repair_authority": (
+                "Combined sprinkler+standpipe riser: requires BOTH S-12 + S-13 for supervision, and licensed Class A/B MFSPC (NOT Master Plumber) for repairs."
+                if is_combined_sprinkler_standpipe is True
+                else "Standalone non-combined standpipe: S-13 Master Plumber may repair standalone risers; combined risers require Class A/B MFSPC."
+            ),
+        }
+
+    f03_f04_assembly: dict[str, Any] | None = None
+    if is_indoor_assembly is not None or occupant_count is not None:
+        indoor_pa = is_indoor_assembly is True and occupant_count is not None and occupant_count >= 75
+        outdoor_tpa = is_indoor_assembly is False and occupant_count is not None and occupant_count >= 200
+        if indoor_pa:
+            verdict = "F-03 required (Indoor PA >=75 · 25Q/38m/70%, incl. Sec. 2 Theaters; passing F-03 lets you add F-04 for +$25 with no retest)."
+        elif outdoor_tpa:
+            verdict = (
+                "F-04 covers Temporary/Outdoor PA >=200 (20Q/30m/70%, excl. Sec. 2 Theaters); add F-03 if performing arts/theater stage rules apply."
+                if includes_theater_stage
+                else "F-04 required (Citywide Temporary/Outdoor PA >=200 · 20Q/30m/70%, excl. Sec. 2 Theaters)."
+            )
+        else:
+            verdict = "Below statutory NYC Place of Assembly threshold (indoor >=75 / outdoor >=200); verify C of O."
+        f03_f04_assembly = {
+            "is_indoor_assembly": is_indoor_assembly,
+            "occupant_count": occupant_count,
+            "includes_theater_stage": bool(includes_theater_stage),
+            "required_assembly_cof": verdict,
+            "theater_standing_rules": "3-4 ft barriers separating standing area & max 1 standing row behind balcony seats (Sec. 2).",
+        }
+
+    f07_w07_drill: dict[str, Any] | None = None
+    occ_key = str(drill_occupancy_type or "").strip().lower()
+    if occ_key or is_citywide_drill_conductor is not None or annual_fep_sessions is not None:
+        schedule_map = {
+            "school": "NYS Education Law §807: 12 drills/yr (8 evacuation [4 via secondary egress] + 4 lockdown; 8 between Sept 1-Dec 31 + 2 summer drills).",
+            "hospital_i2": "Group I-2 Hospitals (Table 4.2): 12 monthly drills split Day 3 · Evening 6 · Night 3 (NOT 4/4/4).",
+            "office_b": "Non-FSD Group B Offices (Table 4.2): quarterly for first 2 years after C of O, then semi-annually.",
+            "factory": "NYS Labor Law §279: applies to factories >2 stories with >25 workers (monthly fire drills).",
+            "hotel": "Group R-1 non-FLSD Hotels: follow Table 4.2 occupancy schedule + FEP staff training & 3-yr bound logbook.",
+            "mixed": "Mixed occupancy: apply the strictest applicable Table 4.2 drill schedule for each zone.",
+        }
+        f07_w07_drill = {
+            "required_drill_cof": (
+                "W-07 (citywide across multiple non-FLSD/F-80 buildings · 40Q/61m/70% · Appendix E provided · No AIP · No same-day retake)"
+                if is_citywide_drill_conductor is True
+                else "F-07 (premises-related single non-FLSD/F-80 building · 40Q/61m/70% · Appendix E provided · No AIP · No same-day retake)"
+            ),
+            "occupancy_type": occ_key or None,
+            "drill_schedule_rule": schedule_map.get(occ_key, "Valid values: school, hospital_i2, office_b, factory, hotel, mixed") if occ_key else None,
+            "annual_fep_sessions": annual_fep_sessions,
+            "max_computerized_fep_sessions": math.floor(max(annual_fep_sessions, 0) * 0.5) if annual_fep_sessions is not None else None,
+            "computerized_cap_rule": "Computerized FEP training may cover AT MOST 50% of required annual sessions (rounded down on odd counts).",
+            "logbook_retention": "3-year consecutively numbered bound logbook from date of last entry (excl. FLSD/F-80 buildings).",
+        }
+
+    return {
+        "s13_standpipe_check": s13_standpipe,
+        "f03_f04_assembly_check": f03_f04_assembly,
+        "f07_w07_drill_check": f07_w07_drill,
+        "related_practice_exams": [
+            f"{site}/exams/fdny-s13/",
+            f"{site}/exams/fdny-f07-w07/",
+            f"{site}/exams/fdny-f03-f04/",
+        ],
+        "official_sources": [
+            "https://www.nyc.gov/site/fdny/business/all-certifications/cof-s13.page",
+            "https://www.nyc.gov/site/fdny/business/all-certifications/cof-f07.page",
+            "https://www.nyc.gov/site/fdny/business/all-certifications/cof-w07.page",
+            "https://www.nyc.gov/site/fdny/business/all-certifications/cof-f03.page",
+        ],
     }

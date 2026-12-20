@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safetycodeprep-trade-formulas"
-version = "1.3.0"
+version = "1.4.0"
 description = "Zero-dependency deterministic US industrial trade engineering formulas for NCCCO Crane/Rigging, NICET Fire Alarm (NFPA 72), Stationary Engineer/ASME Boilers, RETA R-717 Ammonia, and NYC FDNY COF."
 readme = "README.md"
 license = {text = "MIT"}

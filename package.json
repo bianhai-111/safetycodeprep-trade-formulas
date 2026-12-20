@@ -1,6 +1,6 @@
 {
   "name": "safetycodeprep-trade-formulas",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Zero-dependency deterministic Python & Node ESM engineering formulas for US trade licensing exams: NCCCO Crane & Rigging, NICET NFPA 72 Fire Alarm, NYC FDNY COF, Stationary Engineer / State Boiler & RETA CARO/CIRO Ammonia.",
   "type": "module",
   "main": "./js/trade_formulas.mjs",

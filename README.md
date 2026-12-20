@@ -23,12 +23,16 @@
   - [NFPA 25 ITM Frequency, Fire Pump Curve (≤140% / ≥65%), Main Drain (>10%) & FDNY S-12 FDC Calculator](https://safetycodeprep.com/tools/nfpa-25-itm-frequency-fire-pump-calculator/)
   - [All 16 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
-  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · **8 deterministic tools** incl. NFPA 25 Main Drain/Fire Pump/ITM & NYC Local Law 58 S-12 FDC · zero auth · zero paid exam items)
+  - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · **`v1.2.0` · 10 deterministic tools** incl. `us_trade_career_license_finder`, `fdny_s13_f03_f07_code_checker` & NFPA 25 Main Drain/Fire Pump/ITM + NYC Local Law 58 S-12 FDC · zero auth · zero paid exam items)
   - Glama Connector Listing (Rated **A**): [glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
   - Markdown-Native Docs for AI Agents: send `Accept: text/markdown` to any public guide, exam, or tool page (or read [`https://safetycodeprep.com/llms.txt`](https://safetycodeprep.com/llms.txt))
-- **All 17 Free Zero-Login Trade Exam Practice Tests Directory:** [https://safetycodeprep.com/exams/](https://safetycodeprep.com/exams/)
-  - **New 2026 Credentials Added:** [FDNY F-02 Fire Guard for Shelters](https://safetycodeprep.com/exams/fdny-f02/) · [FDNY S-12 Citywide Sprinkler](https://safetycodeprep.com/exams/fdny-s12/) · [FDNY FLSD (F-89 / T-89 Fire N-85 + Non-Fire EAP Z-89)](https://safetycodeprep.com/exams/fdny-flsd/) · [NICET Water-Based ITWBS L1–2 (NFPA 25)](https://safetycodeprep.com/exams/nicet-water-based/)
-- **New in `v1.3.0` (`2026-12-16`):**
+- **All 20 Free Zero-Login Trade Exam Practice Tests Directory:** [https://safetycodeprep.com/exams/](https://safetycodeprep.com/exams/)
+  - **New 2026 FDNY 9-COF & Water-Based Credentials Added:** [FDNY S-13 Standpipe](https://safetycodeprep.com/exams/fdny-s13/) · [FDNY F-07/W-07 Drill Conductor](https://safetycodeprep.com/exams/fdny-f07-w07/) · [FDNY F-03/F-04 Place of Assembly](https://safetycodeprep.com/exams/fdny-f03-f04/) · [FDNY F-02 Fire Guard for Shelters](https://safetycodeprep.com/exams/fdny-f02/) · [FDNY S-12 Citywide Sprinkler](https://safetycodeprep.com/exams/fdny-s12/) · [FDNY FLSD (F-89 / T-89 Fire N-85 + Non-Fire EAP Z-89)](https://safetycodeprep.com/exams/fdny-flsd/) · [NICET Water-Based ITWBS L1–2 (NFPA 25)](https://safetycodeprep.com/exams/nicet-water-based/)
+- **New in `v1.4.0` (`2026-12-20`):**
+  - `us_trade_career_license_finder()` / `usTradeCareerLicenseFinder()`: maps 12 U.S. blue-collar job roles + BLS SOC codes to required licensing exams, official fees, free calculators, and direct practice URLs (100% parity with live `/mcp` Tool #9).
+  - `fdny_s13_f03_f07_code_checker()` / `fdnyS13F03F07CodeChecker()`: deterministic NYC Fire Code rules for S-13 (`≤300 ft`) vs. S-14 (`>300 ft`), 75 psig pressure tanks, 40°F gravity tanks, MP vs. MFSPC, F-03/F-04 Place of Assembly (`75`/`200` + `+$25` add-on), and F-07/W-07 drills (50% computerized FEP cap, hospital 3-6-3 shifts, NYS Ed Law §807) (parity with `/mcp` Tool #10).
+  - `nfpa25_sprinkler_pump_and_s12_fdc()` / `nfpa25SprinklerPumpAndS12Fdc()`: NFPA 25 `>10%` main drain drop check, fire pump `≤140%` churn / `≥65%` 150%-flow curves, Local Law 58 FDC colors, and ITM frequency lookup (parity with `/mcp` Tool #8).
+- **Previous Release `v1.3.0` (`2026-12-16`):**
   - `nfpa72_detector_spacing()` / `nfpa72DetectorSpacing()`: NFPA 72 Ch. 17 smooth-ceiling 30-ft / 0.7S grid sizing, Table 17.6.3.5.1 heat-detector ceiling multipliers (10–30 ft), and §17.7.3.2.4.2 beam-depth/spacing rules.
   - `asme_boiler_safety_limits()` / `asmeBoilerSafetyLimits()`: ASME BPVC Sec. I/IV & MA M.G.L. c. 146 1.5× hydrostatic test pressure, 6% accumulation limit, and 2%–4% (2 psi min) safety-valve blowdown bands.
 - **Free 25-Question Full-Length Video Walkthroughs (YouTube `@SafetyCodePrep`):**
@@ -96,6 +100,25 @@ console.log(boilerHydrostaticPsi(100));        // 43.3 psi
 console.log(safetyValveBlowdownPct(150, 144)); // { blowdown_psi: 6, blowdown_pct: 4, ... }
 console.log(fdnyCheckAcetylenePressure(18));   // { compliant: false, explosion_hazard: true, ... }
 ```
+
+---
+
+## U.S. Job Role -> Required Trade Licensing Exam Matrix (2026)
+
+| Job Title | BLS SOC | Required Credential(s) | Free Zero-Login Practice & Tools |
+| :--- | :--- | :--- | :--- |
+| **NYC Building Superintendent** | `49-9071 / 47-2152` | FDNY S-12 Sprinkler + S-13 Standpipe + S-95 Fire Alarm | [S-12](https://safetycodeprep.com/exams/fdny-s12/) · [S-13](https://safetycodeprep.com/exams/fdny-s13/) · [S-95](https://safetycodeprep.com/exams/fdny-s95/) |
+| **NYC Theater, Nightclub & Event Safety Staff** | `39-3031 / 33-9032` | FDNY F-03 Indoor PA (≥75) / F-04 TPA (≥200) | [F-03 / F-04](https://safetycodeprep.com/exams/fdny-f03-f04/) |
+| **NYC School, Office, Hotel & Hospital Drill Coordinator** | `11-9199 / 29-9011` | FDNY F-07 (premises) / W-07 (citywide) Drill Conductor | [F-07 / W-07](https://safetycodeprep.com/exams/fdny-f07-w07/) |
+| **NYC Homeless Shelter Fire Guard** | `33-9032` | FDNY F-02 Fire Guard for Shelters | [F-02](https://safetycodeprep.com/exams/fdny-f02/) |
+| **NYC High-Rise Fire & Life Safety Director** | `11-9199 / 33-1021` | FDNY FLSD F-89 / T-89 (N-85 + Z-89) | [FLSD](https://safetycodeprep.com/exams/fdny-flsd/) |
+| **NYC Welder, Roofer, Plumber & Hot Work Watch** | `51-4121 / 47-2181` | FDNY F-60 Fire Guard / G-60 Torch Operator | [F-60 / G-60](https://safetycodeprep.com/exams/fdny-f60-g60/) |
+| **NYC Impairment Fire Guard** | `33-9032` | FDNY F-01 Citywide Fire Guard for Impairment | [F-01](https://safetycodeprep.com/exams/fdny-f01/) |
+| **Commercial Fire Sprinkler Inspector (NFPA 25)** | `47-2152 / 49-9099` | NICET ITWBS L1–2 (excl. NFPA 13 Layout) | [NICET Water-Based](https://safetycodeprep.com/exams/nicet-water-based/) |
+| **Fire Alarm Systems Technician (NFPA 72)** | `49-2098` | NICET FAS L1–2 | [NICET Fire Alarm](https://safetycodeprep.com/exams/nicet-fire-alarm/) |
+| **Boiler Operator & Stationary Engineer** | `51-8021` | NJ Black Seal · US Stationary / NIULPE · MA · MN | [NJ Black Seal](https://safetycodeprep.com/exams/nj-black-seal/) · [Stationary](https://safetycodeprep.com/exams/stationary-engineer/) |
+| **Mobile Crane Operator** | `53-7021` | NCCCO Mobile Crane (Core + TLL / TSS) | [Mobile Crane](https://safetycodeprep.com/exams/nccco-mobile-crane/) |
+| **Commercial Crane Rigger & Signalperson** | `49-9096 / 47-2061` | NCCCO Rigger L1–2 · Qualified Signalperson | [Rigger](https://safetycodeprep.com/exams/nccco-rigger/) · [Signalperson](https://safetycodeprep.com/exams/nccco-signalperson/) |
 
 ---
 
@@ -184,7 +207,7 @@ node --test
 
 ## Live MCP Server for AI Agents (`https://safetycodeprep.com/mcp`)
 
-AI agents (Claude Desktop, Cursor, ChatGPT MCP clients, or custom scripts) can invoke all 8 deterministic trade-code formula modules directly over **MCP Streamable HTTP (JSON-RPC 2.0)** with zero API key:
+AI agents (Claude Desktop, Cursor, ChatGPT MCP clients, or custom scripts) can invoke all **10 deterministic trade-code & job-role routing tools (`v1.2.0`)** directly over **MCP Streamable HTTP (JSON-RPC 2.0)** with zero API key:
 
 ```bash
 # 1. Discover available engineering tools
@@ -204,6 +227,7 @@ curl -s -X POST https://safetycodeprep.com/mcp \
 - **NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop:** [gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1](https://gist.github.com/bianhai-111/ec1c59849b9c864b24c6d348bf7e3fe1)
 - **US Stationary Engineer FE (970.3), TDS Blowdown & Pump NPSH:** [gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba](https://gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba)
 - **NFPA 25 Fire Pump Curve, Pitot Flow, Main Drain (>10%) & FDNY S-12 FDC:** [gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409](https://gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409)
+- **FDNY S-13 Standpipe, F-03/F-04 Place of Assembly, F-07/W-07 Drills & US Job-Role License Finder:** [gist.github.com/bianhai-111/652a810f9754113c19e784894f78de3b](https://gist.github.com/bianhai-111/652a810f9754113c19e784894f78de3b)
 
 ---
 

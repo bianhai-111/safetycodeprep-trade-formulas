@@ -320,3 +320,52 @@ def test_v130_nfpa72_detector_spacing_and_asme_limits():
     assert lp["steam_classification"] == "LOW_PRESSURE (<= 15 psig)"
     assert lp["allowed_blowdown_min_psi"] == 2.0
     assert lp["allowed_blowdown_max_psi"] == 2.0
+
+
+def test_v140_nfpa25_career_finder_and_fdny_s13_f03_f07():
+    from python import (
+        fdny_s13_f03_f07_code_checker,
+        nfpa25_sprinkler_pump_and_s12_fdc,
+        us_trade_career_license_finder,
+    )
+
+    n25 = nfpa25_sprinkler_pump_and_s12_fdc(
+        baseline_residual_psi=100,
+        current_residual_psi=88,
+        pump_rated_psi=100,
+        pump_churn_psi=138,
+        pump_150_flow_psi=68,
+        fdc_color="yellow",
+        itm_component="dry_pipe_trip",
+    )
+    assert n25["main_drain_check"]["exceeds_10pct_investigation_threshold"] is True
+    assert n25["main_drain_check"]["drop_pct"] == 12.0
+    assert n25["fire_pump_curve_check"]["churn_compliant"] is True
+    assert n25["fire_pump_curve_check"]["flow_150_compliant"] is True
+    assert "Combination" in n25["nyc_local_law_58_fdc"]
+    assert "60-sec" in n25["nfpa25_itm_reference"]["test"]
+
+    roles = us_trade_career_license_finder("NYC building superintendent", "NYC")
+    assert roles["total_matches"] >= 1
+    first_creds = " ".join(roles["matched_profiles"][0]["required_credentials"])
+    assert "FDNY S-12" in first_creds
+    assert "FDNY S-13" in first_creds
+    assert "FDNY S-95" in first_creds
+
+    fdny = fdny_s13_f03_f07_code_checker(
+        building_height_ft=350,
+        pressure_tank_psig=65,
+        gravity_tank_temp_f=38,
+        is_combined_sprinkler_standpipe=True,
+        is_indoor_assembly=True,
+        occupant_count=120,
+        drill_occupancy_type="hospital_i2",
+        annual_fep_sessions=3,
+    )
+    assert "S-14" in fdny["s13_standpipe_check"]["required_standpipe_cof"]
+    assert fdny["s13_standpipe_check"]["pressure_tank_compliant"] is False
+    assert fdny["s13_standpipe_check"]["gravity_tank_freeze_violation"] is True
+    assert "MFSPC" in fdny["s13_standpipe_check"]["repair_authority"]
+    assert "F-03 required" in fdny["f03_f04_assembly_check"]["required_assembly_cof"]
+    assert "Day 3" in fdny["f07_w07_drill_check"]["drill_schedule_rule"]
+    assert fdny["f07_w07_drill_check"]["max_computerized_fep_sessions"] == 1
