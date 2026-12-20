@@ -44,6 +44,10 @@
   - [NICET Fire Alarm Systems Level 1 & 2 (NFPA 72 / NEC 760) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=5oHuCUogxfg)
   - [US Stationary Engineer & NIULPE Boiler License 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=7Ewbvb3DbSA)
   - [NCCCO Rigger Level 1 & 2 (ASME B30.9 Rigging & Sling Angles) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=r_wNdO8tKww)
+  - [NCCCO Signalperson Hand & Voice Signals (ASME B30.5) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=NFgdVddpV3o)
+  - [NYC FDNY F-02 Fire Guard for Shelters 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=XekG1NDU-Uc)
+  - [NYC FDNY S-12 Citywide Sprinkler Systems (Local Law 58) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=D3mpRXTDdWc)
+  - [Live Demo: NCCCO Crane Load Chart, Sling Tension & OSHA Table A Calculator](https://www.youtube.com/watch?v=pSnBYliXth4)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
