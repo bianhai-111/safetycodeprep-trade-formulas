@@ -52,6 +52,7 @@
   - [NYC FDNY F-02 Fire Guard for Shelters 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=XekG1NDU-Uc)
   - [NYC FDNY S-12 Citywide Sprinkler Systems (Local Law 58) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=D3mpRXTDdWc)
   - [Live Demo: NCCCO Crane Load Chart, Sling Tension & OSHA Table A Calculator](https://www.youtube.com/watch?v=pSnBYliXth4)
+  - [Live Demo: NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop Calculator](https://www.youtube.com/watch?v=oOo6cfXq3m0)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
