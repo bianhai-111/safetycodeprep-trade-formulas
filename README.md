@@ -21,7 +21,8 @@
   - [Massachusetts 2nd Class Fireman Oral Board Simulator (M.G.L. c. 146 & 522 CMR)](https://safetycodeprep.com/tools/ma-2nd-class-fireman-oral-board-drill/)
   - [Stationary Engineer Boiler Efficiency, Factor of Evaporation (970.3) & TDS Blowdown Calculator](https://safetycodeprep.com/tools/boiler-efficiency-blowdown-cycles-calculator/)
   - [NFPA 25 ITM Frequency, Fire Pump Curve (≤140% / ≥65%), Main Drain (>10%) & FDNY S-12 FDC Calculator](https://safetycodeprep.com/tools/nfpa-25-itm-frequency-fire-pump-calculator/)
-  - [All 16 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
+  - [NYC FDNY Career Certificate Finder & S-13 / F-03 / F-07 Drill Calculator](https://safetycodeprep.com/tools/nyc-fdny-career-certificate-finder-and-drill-calculator/)
+  - [All 17 Free Trade Calculators & Simulators Directory](https://safetycodeprep.com/tools/)
 - **Live Read-Only Engineering Formulas MCP Server (AI Agents · Streamable HTTP JSON-RPC 2.0):**
   - Endpoint: `https://safetycodeprep.com/mcp` (`GET` discovery · `POST` `initialize` / `tools/list` / `tools/call` · **`v1.2.0` · 10 deterministic tools** incl. `us_trade_career_license_finder`, `fdny_s13_f03_f07_code_checker` & NFPA 25 Main Drain/Fire Pump/ITM + NYC Local Law 58 S-12 FDC · zero auth · zero paid exam items)
   - Glama Connector Listing (Rated **A**): [glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas](https://glama.ai/mcp/connectors/com.safetycodeprep/safety-code-prep-engineering-formulas)
@@ -53,6 +54,7 @@
   - [NYC FDNY S-12 Citywide Sprinkler Systems (Local Law 58) 25-Question Practice Test (2026)](https://www.youtube.com/watch?v=D3mpRXTDdWc)
   - [Live Demo: NCCCO Crane Load Chart, Sling Tension & OSHA Table A Calculator](https://www.youtube.com/watch?v=pSnBYliXth4)
   - [Live Demo: NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop Calculator](https://www.youtube.com/watch?v=oOo6cfXq3m0)
+  - [Live Demo: ASME Steam Boiler Bottom Blowdown Valve Simulator](https://www.youtube.com/watch?v=Z25d0SJ3JWI)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
