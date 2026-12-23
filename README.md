@@ -55,6 +55,7 @@
   - [Live Demo: NCCCO Crane Load Chart, Sling Tension & OSHA Table A Calculator](https://www.youtube.com/watch?v=pSnBYliXth4)
   - [Live Demo: NICET NFPA 72 Battery Sizing & 20.4V NAC Voltage Drop Calculator](https://www.youtube.com/watch?v=oOo6cfXq3m0)
   - [Live Demo: ASME Steam Boiler Bottom Blowdown Valve Simulator](https://www.youtube.com/watch?v=Z25d0SJ3JWI)
+  - [Live Demo: R-717 Anhydrous Ammonia P-T Table & Superheat Calculator](https://www.youtube.com/watch?v=BuaGXbQhjnQ)
 - **Free 0-Login Diagnostic Exams & Study Guides:** [https://safetycodeprep.com](https://safetycodeprep.com)
 
 ---
