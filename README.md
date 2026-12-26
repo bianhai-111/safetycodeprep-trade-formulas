@@ -232,6 +232,7 @@ curl -s -X POST https://safetycodeprep.com/mcp \
 - **US Stationary Engineer FE (970.3), TDS Blowdown & Pump NPSH:** [gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba](https://gist.github.com/bianhai-111/151a0cf6a91c6cc545b1d523cf8e34ba)
 - **NFPA 25 Fire Pump Curve, Pitot Flow, Main Drain (>10%) & FDNY S-12 FDC:** [gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409](https://gist.github.com/bianhai-111/7defff825a4bf20003092125ac405409)
 - **FDNY S-13 Standpipe, F-03/F-04 Place of Assembly, F-07/W-07 Drills & US Job-Role License Finder:** [gist.github.com/bianhai-111/652a810f9754113c19e784894f78de3b](https://gist.github.com/bianhai-111/652a810f9754113c19e784894f78de3b)
+- **FDNY F-02 Lithium-Ion Hazard Triage & NYC Building Super COF Matrix:** [gist.github.com/bianhai-111/5e6b6d9209a0c7f62a924ebd102c00d7](https://gist.github.com/bianhai-111/5e6b6d9209a0c7f62a924ebd102c00d7)
 
 ---
 
